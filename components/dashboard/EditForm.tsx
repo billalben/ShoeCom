@@ -26,7 +26,7 @@ import { Switch } from "@/components/ui/switch";
 import Image from "next/image";
 import { UploadDropzone } from "@/lib/uplaodthing";
 import { useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState } from "react";
 import { editProduct } from "@/app/actions";
 import { useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
@@ -48,7 +48,7 @@ interface iAppProps {
 
 export function EditForm({ data }: iAppProps) {
   const [images, setImages] = useState<string[]>(data.images);
-  const [lastResult, action] = useFormState(editProduct, undefined);
+  const [lastResult, action] = useActionState(editProduct, undefined);
   const [form, fields] = useForm({
     lastResult,
 
@@ -178,7 +178,7 @@ export function EditForm({ data }: iAppProps) {
                 value={images}
                 key={fields.images.key}
                 name={fields.images.name}
-                defaultValue={fields.images.initialValue as any}
+                defaultValue={fields.images.initialValue as unknown as string}
               />
               {images.length > 0 ? (
                 <div className="flex gap-5">
@@ -206,7 +206,7 @@ export function EditForm({ data }: iAppProps) {
                 <UploadDropzone
                   endpoint="imageUploader"
                   onClientUploadComplete={(res) => {
-                    setImages(res.map((r) => r.url));
+                    setImages(res.map((r) => r.ufsUrl));
                   }}
                   onUploadError={() => {
                     alert("Something went wrong");

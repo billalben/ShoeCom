@@ -10,7 +10,12 @@ import {
 } from "@/components/ui/card";
 import Link from "next/link";
 
-export default function DeleteRoute({ params }: { params: { id: string } }) {
+export default async function DeleteRoute({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
   return (
     <div className="flex h-[80vh] w-full items-center justify-center">
       <Card className="max-w-xl">
@@ -26,7 +31,7 @@ export default function DeleteRoute({ params }: { params: { id: string } }) {
             <Link href="/dashboard/products">Cancel</Link>
           </Button>
           <form action={deleteProduct}>
-            <input type="hidden" name="productId" value={params.id} />
+            <input type="hidden" name="productId" value={id} />
             <SubmitButton variant="destructive" text="Delete Product" />
           </form>
         </CardFooter>

@@ -18,8 +18,8 @@ interface iAppProps {
   }[];
 }
 
-const aggregateData = (data: any) => {
-  const aggregated = data.reduce((acc: any, curr: any) => {
+const aggregateData = (data: { date: string; revenue: number }[]) => {
+  const aggregated = data.reduce<Record<string, number>>((acc, curr) => {
     if (acc[curr.date]) {
       acc[curr.date] += curr.revenue;
     } else {

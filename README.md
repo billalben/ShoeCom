@@ -29,8 +29,8 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 
 | Technology | Role |
 | --- | --- |
-| [Next.js 14](https://nextjs.org/) (App Router) | Web framework: pages, server components, server actions, API routes |
-| React 18 + TypeScript | UI and type-safe code |
+| [Next.js 16](https://nextjs.org/) (App Router, webpack) | Web framework: pages, server components, server actions, API routes |
+| React 19 + TypeScript 5.9 | UI and type-safe code |
 | [Prisma](https://www.prisma.io/) + PostgreSQL | Database ORM and schema |
 | [Upstash Redis](https://upstash.com/) | Fast serverless cache used to store each user's shopping bag |
 | [Kinde](https://kinde.com/) | Authentication (login, sign-up, user sessions) |
@@ -137,8 +137,7 @@ The Prisma schema defines four models:
 | `KINDE_POST_LOGOUT_REDIRECT_URL` | Where users land after logout |
 | `UPSTASH_REDIS_REST_URL` | Upstash Redis REST endpoint (cart storage) |
 | `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token |
-| `UPLOADTHING_APP_ID` | UploadThing app ID (image uploads) |
-| `UPLOADTHING_SECRET` | UploadThing secret key |
+| `UPLOADTHING_TOKEN` | UploadThing V7 API token (image uploads) |
 | `ADMIN_USER_DASHBOARD` | Email of the user allowed to access the admin dashboard |
 
 ## Scripts
@@ -158,3 +157,9 @@ The Prisma schema defines four models:
 ## Deployment
 
 The app is built to deploy easily on [Vercel](https://vercel.com/). Connect your repo, set the environment variables above, and Vercel will run the build automatically — it detects pnpm from `pnpm-lock.yaml` and the `packageManager` field, so no install-command override is needed. Remember to point your PostgreSQL, Kinde, Upstash, and UploadThing services to production credentials.
+
+## Notes
+
+### Why webpack instead of Turbopack
+
+Next.js 16 makes Turbopack the default bundler, but the UploadThing packages currently fail to compile under it — Turbopack tries to parse their `.d.cts` type declaration files as CommonJS and aborts the build ([uploadthing#1242](https://github.com/pingdotgg/uploadthing/issues/1242)). Until that is fixed upstream, `dev` and `build` pass `--webpack` explicitly. Remove those flags once the issue is resolved.

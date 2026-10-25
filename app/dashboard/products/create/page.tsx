@@ -24,7 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ChevronLeft, XIcon } from "lucide-react";
 import Link from "next/link";
-import { useFormState } from "react-dom";
+import { useActionState } from "react";
 import { useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
 import { productSchema } from "@/lib/schemas";
@@ -35,7 +35,7 @@ import { SubmitButton } from "@/components/SubmitButtons";
 
 export default function ProductCreateRoute() {
   const [images, setImages] = useState<string[]>([]);
-  const [lastResult, action] = useFormState(createProduct, undefined); // in next js 15 it is useActionState
+  const [lastResult, action] = useActionState(createProduct, undefined);
   const [form, fields] = useForm({
     lastResult,
 
@@ -161,7 +161,7 @@ export default function ProductCreateRoute() {
                 value={images}
                 key={fields.images.key}
                 name={fields.images.name}
-                defaultValue={fields.images.initialValue as any}
+                defaultValue={fields.images.initialValue as unknown as string}
               />
               {images.length > 0 ? (
                 <div className="flex gap-5">
@@ -189,7 +189,7 @@ export default function ProductCreateRoute() {
                 <UploadDropzone
                   endpoint="imageUploader"
                   onClientUploadComplete={(res) => {
-                    setImages(res.map((r) => r.url));
+                    setImages(res.map((r) => r.ufsUrl));
                   }}
                   onUploadError={() => {
                     alert("Something went wrong");

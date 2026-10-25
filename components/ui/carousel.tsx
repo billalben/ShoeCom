@@ -111,6 +111,8 @@ const Carousel = React.forwardRef<
         return
       }
 
+      // shadcn/ui boilerplate: emits the initial selection to the consumer on mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       onSelect(api)
       api.on("reInit", onSelect)
       api.on("select", onSelect)

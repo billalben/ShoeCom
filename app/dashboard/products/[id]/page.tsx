@@ -1,7 +1,6 @@
 import { EditForm } from "@/components/dashboard/EditForm";
 import prisma from "@/lib/db";
 import { notFound } from "next/navigation";
-import { unstable_noStore as noStore } from "next/cache";
 
 async function getData(productId: string) {
   const data = await prisma.product.findUnique({
@@ -18,9 +17,9 @@ async function getData(productId: string) {
 export default async function EditRoute({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  noStore();
-  const data = await getData(params.id);
+  const { id } = await params;
+  const data = await getData(id);
   return <EditForm data={data} />;
 }

@@ -21,11 +21,11 @@ import { ChevronLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState } from "react";
 
 export default function CreateBannerRoute() {
   const [image, setImages] = useState<string | undefined>(undefined);
-  const [lastResult, action] = useFormState(createBanner, undefined);
+  const [lastResult, action] = useActionState(createBanner, undefined);
 
   const [form, fields] = useForm({
     lastResult,
@@ -88,7 +88,7 @@ export default function CreateBannerRoute() {
               ) : (
                 <UploadDropzone
                   onClientUploadComplete={(res) => {
-                    setImages(res[0].url);
+                    setImages(res[0].ufsUrl);
                   }}
                   onUploadError={() => {
                     alert("Something went wrong");

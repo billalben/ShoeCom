@@ -5,7 +5,6 @@ import prisma from "@/lib/db";
 
 import { StarIcon } from "lucide-react";
 import { notFound } from "next/navigation";
-import { unstable_noStore as noStore } from "next/cache";
 import { addItem } from "@/app/actions";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -31,10 +30,10 @@ async function getData(productId: string) {
 export default async function ProductIdRoute({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  noStore();
-  const data = await getData(params.id);
+  const { id } = await params;
+  const data = await getData(id);
   const addProductToShoppingCart = addItem.bind(null, data.id);
 
   return (

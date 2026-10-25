@@ -1,7 +1,6 @@
 import { ProductCard } from "@/components/storefront/ProductCard";
 import prisma from "@/lib/db";
 import { notFound } from "next/navigation";
-import { unstable_noStore as noStore } from "next/cache";
 import { ProductStatus } from "@prisma/client";
 
 async function fetchProductsByCategory(
@@ -47,10 +46,10 @@ async function getData(productCategory: string) {
 export default async function CategoriesPage({
   params,
 }: {
-  params: { name: string };
+  params: Promise<{ name: string }>;
 }) {
-  noStore();
-  const { data, title } = await getData(params.name);
+  const { name } = await params;
+  const { data, title } = await getData(name);
   return (
     <section>
       <h1 className="my-5 text-3xl font-semibold">{title}</h1>
