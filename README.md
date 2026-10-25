@@ -1,36 +1,149 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# ShoeCom
 
-## Getting Started
+A full-stack shoe e-commerce application with a public storefront for shoppers and a private admin dashboard for the store owner.
 
-First, run the development server:
+## What is ShoeCom?
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+ShoeCom is an online shoe store built as a single web application. It has two sides:
+
+- **Storefront** — the part shoppers see. Customers can browse the catalog, filter shoes by category (Men, Women, Kids, or All), open a product page with photos and a description, and add items to their shopping bag.
+- **Admin dashboard** — the part the store owner sees. After signing in, the owner can add, edit, and delete products, manage homepage banners, and track store performance (total revenue, sales, products, and users, plus a 7-day revenue chart and recent sales).
+
+## Features
+
+### For shoppers
+- Home page with hero banner, category shortcuts, and featured products
+- Product catalog filtered by category (`all`, `men`, `women`, `kids`)
+- Product detail pages with an image gallery and description
+- Shopping bag (cart) that remembers items for signed-in users
+- Account sign-in/sign-up with a hosted login page
+
+### For the store owner
+- Dashboard overview with revenue, sales, product, and user counts
+- 7-day revenue chart and recent sales list
+- Full product management: create, edit, delete, set price/category/status, mark as featured
+- Banner management for the homepage
+- All dashboard routes are protected — only the admin email can access them
+
+## Tech stack
+
+| Technology | Role |
+| --- | --- |
+| [Next.js 14](https://nextjs.org/) (App Router) | Web framework: pages, server components, server actions, API routes |
+| React 18 + TypeScript | UI and type-safe code |
+| [Prisma](https://www.prisma.io/) + PostgreSQL | Database ORM and schema |
+| [Upstash Redis](https://upstash.com/) | Fast serverless cache used to store each user's shopping bag |
+| [Kinde](https://kinde.com/) | Authentication (login, sign-up, user sessions) |
+| [UploadThing](https://uploadthing.com/) | Image uploads for products and banners |
+| [Tailwind CSS](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/) | Styling and UI components (Radix-based) |
+| [Zod](https://zod.dev/) + [Conform](https://conform.guide/) | Form validation for product and banner forms |
+| [Recharts](https://recharts.org/) | Dashboard revenue chart |
+
+## Architecture
+
+### App structure
+
+```
+app/
+├── (storefront)/          # Public shop: home, product list, product detail, bag
+│   ├── page.tsx
+│   ├── products/[name]/   # Catalog filtered by category
+│   ├── product/[id]/      # Product detail page
+│   └── bag/               # Shopping bag
+├── dashboard/             # Admin area (protected by admin email)
+│   ├── page.tsx           # Stats, revenue chart, recent sales
+│   ├── products/          # Product create/edit/delete
+│   ├── banner/            # Banner create/delete
+│   └── orders/
+├── api/                   # Route handlers (Kinde auth, UploadThing)
+├── actions.ts             # Server actions (mutations, cart logic)
+├── lib/                   # db, redis, zodSchemas, interfaces, uploadthing
+└── components/            # Reusable storefront + dashboard components
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### How the pieces work together
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Pages are React Server Components** that query the database directly with Prisma, so most data is fetched and rendered on the server for speed and simplicity.
+- **Mutations** (create/edit/delete products and banners, add/remove cart items) are handled by Server Actions in `app/actions.ts`, which validate input with Zod before writing to the database.
+- **Admin access control** is enforced in the dashboard layout and in every server action: if the signed-in user's email doesn't match the `ADMIN_USER_DASHBOARD` env variable, they're redirected home.
+- **The shopping bag** is stored per-user in Upstash Redis under the key `cart-<userId>`, keeping carts fast and separate from the main database.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+### Data model
 
-## Learn More
+The Prisma schema defines four models:
 
-To learn more about Next.js, take a look at the following resources:
+- **User** — shopper accounts synced from Kinde on first login
+- **Product** — name, description, price (in cents), images, category (`men`/`women`/`kids`), status (`draft`/`published`/`archived`), and a `isFeatured` flag
+- **Banner** — homepage banner title + image
+- **Order** — amount (in cents), status, and an optional link to a user
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Getting started
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+### Prerequisites
 
-## Deploy on Vercel
+- Node.js 24+ and [pnpm](https://pnpm.io/) 12 (the exact version is pinned in `package.json` via `packageManager`, so `corepack enable` is enough)
+- A PostgreSQL database (local or hosted)
+- Accounts/keys for: [Kinde](https://kinde.com/), [Upstash Redis](https://upstash.com/), and [UploadThing](https://uploadthing.com/)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Setup
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+1. Install dependencies:
+
+   ```bash
+   pnpm install
+   ```
+
+2. Copy `.env.example` to `.env` and fill in your credentials:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Create the database tables:
+
+   ```bash
+   pnpm prisma migrate dev
+   ```
+
+4. Start the development server:
+
+   ```bash
+   pnpm dev
+   ```
+
+5. Open [http://localhost:3000](http://localhost:3000).
+
+### Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string for Prisma |
+| `KINDE_CLIENT_ID` | Kinde application client ID |
+| `KINDE_CLIENT_SECRET` | Kinde application client secret |
+| `KINDE_ISSUER_URL` | Kinde issuer/tenant URL |
+| `KINDE_SITE_URL` | Public site URL used by Kinde |
+| `KINDE_POST_LOGIN_REDIRECT_URL` | Where users land after login |
+| `KINDE_POST_LOGOUT_REDIRECT_URL` | Where users land after logout |
+| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST endpoint (cart storage) |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token |
+| `UPLOADTHING_APP_ID` | UploadThing app ID (image uploads) |
+| `UPLOADTHING_SECRET` | UploadThing secret key |
+| `ADMIN_USER_DASHBOARD` | Email of the user allowed to access the admin dashboard |
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the development server |
+| `pnpm build` | Build the app for production |
+| `pnpm start` | Run the production build |
+| `pnpm lint` | Run ESLint |
+| `pnpm typecheck` | Type-check the project with `tsc --noEmit` |
+| `pnpm prisma migrate dev` | Apply database schema changes |
+| `pnpm prisma studio` | Browse/edit the database visually |
+
+> The repo is pinned to pnpm 12.4.1 (see `packageManager` in `package.json`). Use `pnpm install --frozen-lockfile` in CI and deployments so the committed `pnpm-lock.yaml` is authoritative.
+
+## Deployment
+
+The app is built to deploy easily on [Vercel](https://vercel.com/). Connect your repo, set the environment variables above, and Vercel will run the build automatically — it detects pnpm from `pnpm-lock.yaml` and the `packageManager` field, so no install-command override is needed. Remember to point your PostgreSQL, Kinde, Upstash, and UploadThing services to production credentials.
