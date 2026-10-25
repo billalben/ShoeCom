@@ -4,7 +4,7 @@ import { createBanner } from "@/app/actions";
 import { SubmitButton } from "@/components/SubmitButtons";
 import { UploadDropzone } from "@/lib/uplaodthing";
 import { bannerSchema } from "@/lib/schemas";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -41,11 +41,12 @@ export default function CreateBannerRoute() {
   return (
     <form id={form.id} onSubmit={form.onSubmit} action={action}>
       <div className="flex items-center gap-x-4">
-        <Button variant="outline" size="icon" asChild>
-          <Link href="/dashboard/banner">
-            <ChevronLeft className="h-4 w-4" />
-          </Link>
-        </Button>
+        <Link
+          href="/dashboard/banner"
+          className={buttonVariants({ variant: "outline", size: "icon" })}
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </Link>
         <h1 className="text-xl font-semibold tracking-tight">New Banner</h1>
       </div>
 

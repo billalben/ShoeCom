@@ -2,7 +2,7 @@
 
 import { createProduct } from "@/app/actions";
 import { UploadDropzone } from "@/lib/uplaodthing";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -54,11 +54,12 @@ export default function ProductCreateRoute() {
   return (
     <form id={form.id} onSubmit={form.onSubmit} action={action}>
       <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" asChild>
-          <Link href="/dashboard/products">
-            <ChevronLeft className="h-4 w-4" />
-          </Link>
-        </Button>
+        <Link
+          href="/dashboard/products"
+          className={buttonVariants({ variant: "outline", size: "icon" })}
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </Link>
         <h1 className="text-xl font-semibold tracking-tight">New Product</h1>
       </div>
 

@@ -3,7 +3,7 @@ import { NavbarLinks } from "./NavbarLinks";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { ShoppingBagIcon } from "lucide-react";
 import { UserDropdown } from "./UserDropdown";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   LoginLink,
   RegisterLink,
@@ -50,13 +50,17 @@ export async function Navbar() {
           </>
         ) : (
           <div className="flex flex-1 items-center justify-end gap-2">
-            <Button variant="ghost" asChild size="sm">
-              <LoginLink>Sign in</LoginLink>
-            </Button>
+            <LoginLink
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+            >
+              Sign in
+            </LoginLink>
             <span className="h-6 w-px bg-gray-200"></span>
-            <Button variant="ghost" asChild size="sm">
-              <RegisterLink>Create Account</RegisterLink>
-            </Button>
+            <RegisterLink
+              className={buttonVariants({ variant: "ghost", size: "sm" })}
+            >
+              Create Account
+            </RegisterLink>
           </div>
         )}
       </div>

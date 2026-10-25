@@ -1,6 +1,6 @@
 import { deleteProduct } from "@/app/actions";
 import { SubmitButton } from "@/components/SubmitButtons";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardDescription,
@@ -27,9 +27,12 @@ export default async function DeleteRoute({
           </CardDescription>
         </CardHeader>
         <CardFooter className="flex w-full justify-between">
-          <Button variant="secondary" asChild>
-            <Link href="/dashboard/products">Cancel</Link>
-          </Button>
+          <Link
+            href="/dashboard/products"
+            className={buttonVariants({ variant: "secondary" })}
+          >
+            Cancel
+          </Link>
           <form action={deleteProduct}>
             <input type="hidden" name="productId" value={id} />
             <SubmitButton variant="destructive" text="Delete Product" />

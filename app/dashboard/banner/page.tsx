@@ -1,5 +1,5 @@
 import prisma from "@/lib/db";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -43,12 +43,13 @@ export default async function BannerRoute() {
   return (
     <>
       <div className="flex items-center justify-end">
-        <Button asChild className="flex gap-x-2">
-          <Link href="/dashboard/banner/create">
-            <PlusCircle className="h-3.5 w-3.5" />
-            <span>Add Banner</span>
-          </Link>
-        </Button>
+        <Link
+          href="/dashboard/banner/create"
+          className={buttonVariants({ className: "flex gap-x-2" })}
+        >
+          <PlusCircle className="h-3.5 w-3.5" />
+          <span>Add Banner</span>
+        </Link>
       </div>
 
       <Card className="mt-5">

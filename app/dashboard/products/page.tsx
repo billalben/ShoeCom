@@ -1,5 +1,5 @@
 import prisma from "@/lib/db";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -43,12 +43,13 @@ export default async function ProductsRoute() {
   return (
     <>
       <div className="ml-auto w-fit">
-        <Button asChild className="flex items-center gap-x-2">
-          <Link href="/dashboard/products/create">
-            <PlusCircle className="h-3.5 w-3.5" />
-            <span>Add Product</span>
-          </Link>
-        </Button>
+        <Link
+          href="/dashboard/products/create"
+          className={buttonVariants({ className: "flex items-center gap-x-2" })}
+        >
+          <PlusCircle className="h-3.5 w-3.5" />
+          <span>Add Product</span>
+        </Link>
       </div>
 
       <Card className="mt-5">

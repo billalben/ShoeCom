@@ -2,7 +2,7 @@ import { deleteItem } from "@/app/actions";
 import { CheckoutButton, DeleteItem } from "@/components/SubmitButtons";
 import { Cart } from "@/lib/types";
 import { redis } from "@/lib/redis";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { ShoppingBag } from "lucide-react";
 import Image from "next/image";
@@ -37,9 +37,9 @@ export default async function BagRoute() {
             Please add some so that you can see them right here.
           </p>
 
-          <Button asChild>
-            <Link href="/products/all">Shop Now!</Link>
-          </Button>
+          <Link href="/products/all" className={buttonVariants()}>
+            Shop Now!
+          </Link>
         </div>
       ) : (
         <div className="mt-10 grid gap-5 lg:grid-cols-2">

@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Carousel,
   CarouselContent,
@@ -56,9 +56,12 @@ export function ProductCard({ item }: iAppProps) {
           {item.description}
         </p>
 
-        <Button asChild className="w-full">
-          <Link href={`/product/${item.id}`}>Learn More!</Link>
-        </Button>
+        <Link
+          href={`/product/${item.id}`}
+          className={buttonVariants({ className: "w-full" })}
+        >
+          Learn More!
+        </Link>
       </div>
     </div>
   );

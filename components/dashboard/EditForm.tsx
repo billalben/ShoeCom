@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -70,11 +70,12 @@ export function EditForm({ data }: iAppProps) {
       <input type="hidden" name="productId" value={data.id} />
 
       <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" asChild>
-          <Link href="/dashboard/products">
-            <ChevronLeft className="h-4 w-4" />
-          </Link>
-        </Button>
+        <Link
+          href="/dashboard/products"
+          className={buttonVariants({ variant: "outline", size: "icon" })}
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </Link>
         <h1 className="text-xl font-semibold tracking-tight">Edit Product</h1>
       </div>
 
