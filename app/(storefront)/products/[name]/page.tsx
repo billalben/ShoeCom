@@ -1,7 +1,7 @@
 import { ProductCard } from "@/components/storefront/ProductCard";
 import prisma from "@/lib/db";
 import { notFound } from "next/navigation";
-import { ProductStatus } from "@prisma/client";
+import { ProductStatus } from "@/lib/generated/prisma/client";
 
 async function fetchProductsByCategory(
   category: "all" | "men" | "women" | "kids",

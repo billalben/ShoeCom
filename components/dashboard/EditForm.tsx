@@ -31,7 +31,7 @@ import { editProduct } from "@/app/actions";
 import { useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
 import { productSchema } from "@/lib/schemas";
-import { type $Enums } from "@prisma/client";
+import { type $Enums } from "@/lib/generated/prisma/client";
 
 interface iAppProps {
   data: {

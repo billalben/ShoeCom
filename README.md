@@ -31,7 +31,7 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 | --- | --- |
 | [Next.js 16](https://nextjs.org/) (App Router, webpack) | Web framework: pages, server components, server actions, API routes |
 | React 19 + TypeScript 5.9 | UI and type-safe code |
-| [Prisma](https://www.prisma.io/) + PostgreSQL | Database ORM and schema |
+| [Prisma 7](https://www.prisma.io/) + PostgreSQL | Database ORM (driver adapter, generated client in `lib/generated/prisma`) |
 | [Upstash Redis](https://upstash.com/) | Fast serverless cache used to store each user's shopping bag |
 | [Kinde](https://kinde.com/) | Authentication (login, sign-up, user sessions) |
 | [UploadThing](https://uploadthing.com/) | Image uploads for products and banners |
@@ -110,10 +110,10 @@ The Prisma schema defines four models:
    cp .env.example .env
    ```
 
-3. Create the database tables:
+3. Create the database tables (fresh database only — see the migration note below):
 
    ```bash
-   pnpm prisma migrate dev
+   pnpm db:migrate
    ```
 
 4. Start the development server:
@@ -149,8 +149,10 @@ The Prisma schema defines four models:
 | `pnpm start` | Run the production build |
 | `pnpm lint` | Run ESLint |
 | `pnpm typecheck` | Type-check the project with `tsc --noEmit` |
-| `pnpm prisma migrate dev` | Apply database schema changes |
-| `pnpm prisma studio` | Browse/edit the database visually |
+| `pnpm db:migrate` | Create/apply migrations in development (`prisma migrate dev`) |
+| `pnpm db:seed` | Run the seed script defined in `prisma.config.ts` |
+| `pnpm db:generate` | Regenerate the Prisma client into `lib/generated/prisma` |
+| `pnpm db:studio` | Browse/edit the database visually |
 
 > The repo is pinned to pnpm 12.4.1 (see `packageManager` in `package.json`). Use `pnpm install --frozen-lockfile` in CI and deployments so the committed `pnpm-lock.yaml` is authoritative.
 
@@ -163,3 +165,11 @@ The app is built to deploy easily on [Vercel](https://vercel.com/). Connect your
 ### Why webpack instead of Turbopack
 
 Next.js 16 makes Turbopack the default bundler, but the UploadThing packages currently fail to compile under it — Turbopack tries to parse their `.d.cts` type declaration files as CommonJS and aborts the build ([uploadthing#1242](https://github.com/pingdotgg/uploadthing/issues/1242)). Until that is fixed upstream, `dev` and `build` pass `--webpack` explicitly. Remove those flags once the issue is resolved.
+
+### Prisma 7 notes
+
+- `prisma.config.ts` is the source of truth for the schema path, migrations folder, seed command, and database URL. `.env` is loaded explicitly via `dotenv/config`.
+- The client is generated to `lib/generated/prisma` (git-ignored) by the `postinstall` script — import it from `@/lib/generated/prisma/client`, not `@prisma/client`.
+- `prisma migrate dev` / `db push` no longer generate the client, and seeds are never run automatically. Use `pnpm db:generate` and `pnpm db:seed`.
+- `prisma/migrations/0_init` is the baseline for the existing database. On an environment that already has these tables, mark it as applied with `pnpm prisma migrate resolve --applied 0_init` — never run `migrate dev` against production.
+- The project is ESM (`"type": "module"`), which Prisma 7 requires.
