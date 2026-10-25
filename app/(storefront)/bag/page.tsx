@@ -1,6 +1,6 @@
 import { deleteItem } from "@/app/actions";
 import { CheckoutButton, DeleteItem } from "@/components/SubmitButtons";
-import { Cart } from "@/lib/interfaces";
+import { Cart } from "@/lib/types";
 import { redis } from "@/lib/redis";
 import { Button } from "@/components/ui/button";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";

@@ -8,7 +8,7 @@ import {
   LoginLink,
   RegisterLink,
 } from "@kinde-oss/kinde-auth-nextjs/components";
-import { Cart } from "@/lib/interfaces";
+import { Cart } from "@/lib/types";
 import { redis } from "@/lib/redis";
 
 export async function Navbar() {

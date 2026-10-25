@@ -44,7 +44,7 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 ### App structure
 
 ```
-app/
+app/                       # Routes only
 ├── (storefront)/          # Public shop: home, product list, product detail, bag
 │   ├── page.tsx
 │   ├── products/[name]/   # Catalog filtered by category
@@ -56,9 +56,20 @@ app/
 │   ├── banner/            # Banner create/delete
 │   └── orders/
 ├── api/                   # Route handlers (Kinde auth, UploadThing)
-├── actions.ts             # Server actions (mutations, cart logic)
-├── lib/                   # db, redis, zodSchemas, interfaces, uploadthing
-└── components/            # Reusable storefront + dashboard components
+└── actions.ts             # Server actions (mutations, cart logic)
+
+components/                # Reusable UI
+├── ui/                    # shadcn/ui primitives
+├── storefront/            # Navbar, Hero, ProductCard, ...
+└── dashboard/             # Chart, DashboardNavigation, EditForm, ...
+
+lib/                       # Server + shared helpers
+├── db.ts                  # Prisma client
+├── redis.ts               # Upstash client (cart storage)
+├── schemas.ts             # Zod schemas
+├── types.ts               # Shared types
+├── uploadthing.ts         # UploadThing client helpers
+└── utils.ts               # cn() and small utilities
 ```
 
 ### How the pieces work together

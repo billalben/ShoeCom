@@ -3,7 +3,7 @@
 import { createBanner } from "@/app/actions";
 import { SubmitButton } from "@/components/SubmitButtons";
 import { UploadDropzone } from "@/lib/uplaodthing";
-import { bannerSchema } from "@/lib/zodSchemas";
+import { bannerSchema } from "@/lib/schemas";
 import { Button } from "@/components/ui/button";
 import {
   Card,

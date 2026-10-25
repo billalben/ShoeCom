@@ -30,7 +30,7 @@ import { useFormState } from "react-dom";
 import { editProduct } from "@/app/actions";
 import { useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
-import { productSchema } from "@/lib/zodSchemas";
+import { productSchema } from "@/lib/schemas";
 import { type $Enums } from "@prisma/client";
 
 interface iAppProps {

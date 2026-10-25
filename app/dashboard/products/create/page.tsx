@@ -27,7 +27,7 @@ import Link from "next/link";
 import { useFormState } from "react-dom";
 import { useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
-import { productSchema } from "@/lib/zodSchemas";
+import { productSchema } from "@/lib/schemas";
 import { useState } from "react";
 
 import Image from "next/image";
