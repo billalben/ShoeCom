@@ -21,8 +21,8 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
-    "@conform-to/react": "^1.1.5",
-    "@conform-to/zod": "^1.1.5",
+    "@conform-to/react": "^1.21.2",
+    "@conform-to/zod": "^1.21.2",
     "@kinde-oss/kinde-auth-nextjs": "^2.13.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "^7.10.1",
@@ -41,7 +41,7 @@
     "recharts": "^2.12.7",
     "tailwind-merge": "^2.4.0",
     "uploadthing": "^7.7.4",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.3",

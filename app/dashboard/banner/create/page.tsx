@@ -16,7 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useForm } from "@conform-to/react";
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v4";
 import { ChevronLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -73,10 +73,9 @@ export default function CreateBannerRoute() {
               <Label>Image</Label>
               <input
                 type="hidden"
-                value={image}
+                value={image ?? ""}
                 key={fields.imageString.key}
                 name={fields.imageString.name}
-                defaultValue={fields.imageString.initialValue}
               />
               {image !== undefined ? (
                 <Image

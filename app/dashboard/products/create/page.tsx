@@ -26,7 +26,7 @@ import { ChevronLeft, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useActionState } from "react";
 import { useForm } from "@conform-to/react";
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v4";
 import { productSchema } from "@/lib/schemas";
 import { useState } from "react";
 
@@ -112,7 +112,7 @@ export default function ProductCreateRoute() {
               <Input
                 key={fields.price.key}
                 name={fields.price.name}
-                defaultValue={fields.price.initialValue}
+                defaultValue={fields.price.initialValue as number | undefined}
                 type="number"
                 placeholder="$55"
               />
@@ -177,10 +177,9 @@ export default function ProductCreateRoute() {
               <Label>Images</Label>
               <input
                 type="hidden"
-                value={images}
+                value={JSON.stringify(images)}
                 key={fields.images.key}
                 name={fields.images.name}
-                defaultValue={fields.images.initialValue as unknown as string}
               />
               {images.length > 0 ? (
                 <div className="flex gap-5">

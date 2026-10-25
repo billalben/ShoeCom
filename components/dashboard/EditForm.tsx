@@ -29,7 +29,7 @@ import { useState } from "react";
 import { useActionState } from "react";
 import { editProduct } from "@/app/actions";
 import { useForm } from "@conform-to/react";
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v4";
 import { productSchema } from "@/lib/schemas";
 import { type $Enums } from "@/lib/generated/prisma/client";
 
@@ -194,10 +194,9 @@ export function EditForm({ data }: iAppProps) {
               <Label>Images</Label>
               <input
                 type="hidden"
-                value={images}
+                value={JSON.stringify(images)}
                 key={fields.images.key}
                 name={fields.images.name}
-                defaultValue={fields.images.initialValue as unknown as string}
               />
               {images.length > 0 ? (
                 <div className="flex gap-5">

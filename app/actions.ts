@@ -2,14 +2,28 @@
 
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { redirect } from "next/navigation";
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v4";
+import type { SubmissionResult } from "@conform-to/react";
+import { z } from "zod";
 import { bannerSchema, productSchema } from "@/lib/schemas";
 import prisma from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { Cart } from "@/lib/types";
 import { redis } from "@/lib/redis";
 
-export async function createProduct(prevState: unknown, formData: FormData) {
+type ActionState = SubmissionResult | undefined;
+
+const idSchema = z.string().min(1, "Missing id");
+
+function revalidateStorefront() {
+  // Product and banner changes are visible on every storefront route.
+  revalidatePath("/", "layout");
+}
+
+export async function createProduct(
+  _prevState: ActionState,
+  formData: FormData,
+) {
   const { getUser } = getKindeServerSession();
   const user = await getUser();
 
@@ -25,31 +39,33 @@ export async function createProduct(prevState: unknown, formData: FormData) {
     return submission.reply();
   }
 
-  const flattenUrls = submission.value.images.flatMap((urlString) =>
-    urlString.split(",").map((url) => url.trim()),
-  );
-
   await prisma.product.create({
     data: {
       name: submission.value.name,
       description: submission.value.description,
       status: submission.value.status,
       price: submission.value.price,
-      images: flattenUrls,
+      images: submission.value.images,
       category: submission.value.category,
-      isFeatured: submission.value.isFeatured === true ? true : false,
+      isFeatured: submission.value.isFeatured,
     },
   });
+
+  revalidatePath("/dashboard/products");
+  revalidateStorefront();
 
   redirect("/dashboard/products");
 }
 
-export async function editProduct(prevState: unknown, formData: FormData) {
+export async function editProduct(
+  _prevState: ActionState,
+  formData: FormData,
+) {
   const { getUser } = getKindeServerSession();
   const user = await getUser();
 
   if (!user || user.email !== process.env.ADMIN_USER_DASHBOARD) {
-    return redirect("/");
+    redirect("/");
   }
 
   const submission = parseWithZod(formData, {
@@ -60,33 +76,27 @@ export async function editProduct(prevState: unknown, formData: FormData) {
     return submission.reply();
   }
 
-  const flattenUrls = submission.value.images.flatMap((urlString) =>
-    urlString.split(",").map((url) => url.trim()),
-  );
+  const productId = idSchema.parse(formData.get("productId"));
 
-  const productId = formData.get("productId") as string;
+  await prisma.product.update({
+    where: {
+      id: productId,
+    },
+    data: {
+      name: submission.value.name,
+      description: submission.value.description,
+      category: submission.value.category,
+      price: submission.value.price,
+      isFeatured: submission.value.isFeatured,
+      status: submission.value.status,
+      images: submission.value.images,
+    },
+  });
 
-  try {
-    await prisma.product.update({
-      where: {
-        id: productId,
-      },
-      data: {
-        name: submission.value.name,
-        description: submission.value.description,
-        category: submission.value.category,
-        price: submission.value.price,
-        isFeatured: submission.value.isFeatured === true ? true : false,
-        status: submission.value.status,
-        images: flattenUrls,
-      },
-    });
+  revalidatePath("/dashboard/products");
+  revalidateStorefront();
 
-    redirect("/dashboard/products");
-  } catch (error) {
-    // console.error(error);
-    redirect("/dashboard/products");
-  }
+  redirect("/dashboard/products");
 }
 
 export async function deleteProduct(formData: FormData) {
@@ -94,29 +104,32 @@ export async function deleteProduct(formData: FormData) {
   const user = await getUser();
 
   if (!user || user.email !== process.env.ADMIN_USER_DASHBOARD) {
-    return redirect("/");
+    redirect("/");
   }
 
-  const productId = formData.get("productId") as string;
+  const productId = idSchema.parse(formData.get("productId"));
 
-  try {
-    await prisma.product.delete({
-      where: {
-        id: productId,
-      },
-    });
-  } catch (error) {
-    // console.error(error);
-    redirect("/dashboard/products");
-  }
+  await prisma.product.delete({
+    where: {
+      id: productId,
+    },
+  });
+
+  revalidatePath("/dashboard/products");
+  revalidateStorefront();
+
+  redirect("/dashboard/products");
 }
 
-export async function createBanner(prevState: unknown, formData: FormData) {
+export async function createBanner(
+  _prevState: ActionState,
+  formData: FormData,
+) {
   const { getUser } = getKindeServerSession();
   const user = await getUser();
 
   if (!user || user.email !== process.env.ADMIN_USER_DASHBOARD) {
-    return redirect("/");
+    redirect("/");
   }
 
   const submission = parseWithZod(formData, {
@@ -134,6 +147,9 @@ export async function createBanner(prevState: unknown, formData: FormData) {
     },
   });
 
+  revalidatePath("/dashboard/banner");
+  revalidateStorefront();
+
   redirect("/dashboard/banner");
 }
 
@@ -142,30 +158,30 @@ export async function deleteBanner(formData: FormData) {
   const user = await getUser();
 
   if (!user || user.email !== process.env.ADMIN_USER_DASHBOARD) {
-    return redirect("/");
+    redirect("/");
   }
 
-  const bannerId = formData.get("bannerId") as string;
+  const bannerId = idSchema.parse(formData.get("bannerId"));
 
-  try {
-    await prisma.banner.delete({
-      where: {
-        id: bannerId,
-      },
-    });
+  await prisma.banner.delete({
+    where: {
+      id: bannerId,
+    },
+  });
 
-    redirect("/dashboard/banner");
-  } catch (error) {
-    // console.error(error);
-    redirect("/dashboard/banner");
-  }
+  revalidatePath("/dashboard/banner");
+  revalidateStorefront();
+
+  redirect("/dashboard/banner");
 }
 
 export async function addItem(productId: string) {
   const { getUser } = getKindeServerSession();
   const user = await getUser();
 
-  if (!user) return redirect("/");
+  if (!user) redirect("/");
+
+  const id = idSchema.parse(productId);
 
   let cart: Cart | null = await redis.get(`cart-${user.id}`);
 
@@ -177,11 +193,13 @@ export async function addItem(productId: string) {
       images: true,
     },
     where: {
-      id: productId,
+      id,
     },
   });
 
-  if (!selectedProduct) throw new Error("No product with this id");
+  if (!selectedProduct) {
+    throw new Error("Product not found");
+  }
 
   if (!cart) {
     cart = {
@@ -197,7 +215,7 @@ export async function addItem(productId: string) {
       ],
     };
   } else {
-    const itemIndex = cart.items.findIndex((item) => item.id === productId);
+    const itemIndex = cart.items.findIndex((item) => item.id === id);
 
     if (itemIndex !== -1) {
       cart.items[itemIndex].quantity += 1;
@@ -221,9 +239,9 @@ export async function deleteItem(formData: FormData) {
   const { getUser } = getKindeServerSession();
   const user = await getUser();
 
-  if (!user) return redirect("/");
+  if (!user) redirect("/");
 
-  const productId = formData.get("productId");
+  const productId = idSchema.parse(formData.get("productId"));
 
   const cart: Cart | null = await redis.get(`cart-${user.id}`);
 
@@ -237,4 +255,5 @@ export async function deleteItem(formData: FormData) {
   }
 
   revalidatePath("/bag");
+  revalidatePath("/", "layout");
 }
