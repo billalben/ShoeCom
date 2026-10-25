@@ -3,11 +3,11 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { redirect } from "next/navigation";
 import { parseWithZod } from "@conform-to/zod";
-import { bannerSchema, productSchema } from "./lib/zodSchemas";
-import prisma from "./lib/db";
+import { bannerSchema, productSchema } from "@/lib/zodSchemas";
+import prisma from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { Cart } from "./lib/interfaces";
-import { redis } from "./lib/redis";
+import { Cart } from "@/lib/interfaces";
+import { redis } from "@/lib/redis";
 
 export async function createProduct(prevState: unknown, formData: FormData) {
   const { getUser } = getKindeServerSession();

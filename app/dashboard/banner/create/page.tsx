@@ -1,9 +1,9 @@
 "use client";
 
 import { createBanner } from "@/app/actions";
-import { SubmitButton } from "@/app/components/SubmitButtons";
-import { UploadDropzone } from "@/app/lib/uplaodthing";
-import { bannerSchema } from "@/app/lib/zodSchemas";
+import { SubmitButton } from "@/components/SubmitButtons";
+import { UploadDropzone } from "@/lib/uplaodthing";
+import { bannerSchema } from "@/lib/zodSchemas";
 import { Button } from "@/components/ui/button";
 import {
   Card,

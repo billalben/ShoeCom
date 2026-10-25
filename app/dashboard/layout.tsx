@@ -1,7 +1,7 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
 import { redirect } from "next/navigation";
-import { DashboardNavigation } from "../components/dashboard/DashboardNavigation";
+import { DashboardNavigation } from "@/components/dashboard/DashboardNavigation";
 import {
   Sheet,
   SheetContent,

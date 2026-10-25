@@ -24,13 +24,13 @@ import Link from "next/link";
 import { SubmitButton } from "../SubmitButtons";
 import { Switch } from "@/components/ui/switch";
 import Image from "next/image";
-import { UploadDropzone } from "@/app/lib/uplaodthing";
+import { UploadDropzone } from "@/lib/uplaodthing";
 import { useState } from "react";
 import { useFormState } from "react-dom";
 import { editProduct } from "@/app/actions";
 import { useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
-import { productSchema } from "@/app/lib/zodSchemas";
+import { productSchema } from "@/lib/zodSchemas";
 import { type $Enums } from "@prisma/client";
 
 interface iAppProps {

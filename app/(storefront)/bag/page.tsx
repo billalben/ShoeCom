@@ -1,7 +1,7 @@
 import { deleteItem } from "@/app/actions";
-import { CheckoutButton, DeleteItem } from "@/app/components/SubmitButtons";
-import { Cart } from "@/app/lib/interfaces";
-import { redis } from "@/app/lib/redis";
+import { CheckoutButton, DeleteItem } from "@/components/SubmitButtons";
+import { Cart } from "@/lib/interfaces";
+import { redis } from "@/lib/redis";
 import { Button } from "@/components/ui/button";
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { ShoppingBag } from "lucide-react";

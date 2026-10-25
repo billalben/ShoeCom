@@ -8,8 +8,8 @@ import {
   LoginLink,
   RegisterLink,
 } from "@kinde-oss/kinde-auth-nextjs/components";
-import { Cart } from "@/app/lib/interfaces";
-import { redis } from "@/app/lib/redis";
+import { Cart } from "@/lib/interfaces";
+import { redis } from "@/lib/redis";
 
 export async function Navbar() {
   const { getUser } = getKindeServerSession();

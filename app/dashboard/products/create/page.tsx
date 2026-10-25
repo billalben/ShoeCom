@@ -1,7 +1,7 @@
 "use client";
 
 import { createProduct } from "@/app/actions";
-import { UploadDropzone } from "@/app/lib/uplaodthing";
+import { UploadDropzone } from "@/lib/uplaodthing";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -27,11 +27,11 @@ import Link from "next/link";
 import { useFormState } from "react-dom";
 import { useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
-import { productSchema } from "@/app/lib/zodSchemas";
+import { productSchema } from "@/lib/zodSchemas";
 import { useState } from "react";
 
 import Image from "next/image";
-import { SubmitButton } from "@/app/components/SubmitButtons";
+import { SubmitButton } from "@/components/SubmitButtons";
 
 export default function ProductCreateRoute() {
   const [images, setImages] = useState<string[]>([]);
