@@ -35,7 +35,7 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 | [Upstash Redis](https://upstash.com/) | Fast serverless cache used to store each user's shopping bag |
 | [Kinde](https://kinde.com/) | Authentication (login, sign-up, user sessions) |
 | [UploadThing](https://uploadthing.com/) | Image uploads for products and banners |
-| [Tailwind CSS 4](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/) | Styling (CSS-first config in `app/globals.css`) and UI components (Radix-based) |
+| [Tailwind CSS 4](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/) | Styling (CSS-first config in `app/globals.css`) and UI components (Base UI, `base-nova` style) |
 | [Zod](https://zod.dev/) + [Conform](https://conform.guide/) | Form validation for product and banner forms |
 | [Recharts](https://recharts.org/) | Dashboard revenue chart |
 

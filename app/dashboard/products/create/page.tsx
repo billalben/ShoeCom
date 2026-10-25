@@ -33,6 +33,18 @@ import { useState } from "react";
 import Image from "next/image";
 import { SubmitButton } from "@/components/SubmitButtons";
 
+const statusItems = [
+  { value: "draft", label: "Draft" },
+  { value: "published", label: "Published" },
+  { value: "archived", label: "Archived" },
+];
+
+const categoryItems = [
+  { value: "men", label: "Men" },
+  { value: "women", label: "Women" },
+  { value: "kids", label: "Kids" },
+];
+
 export default function ProductCreateRoute() {
   const [images, setImages] = useState<string[]>([]);
   const [lastResult, action] = useActionState(createProduct, undefined);
@@ -112,7 +124,7 @@ export default function ProductCreateRoute() {
               <Switch
                 key={fields.isFeatured.key}
                 name={fields.isFeatured.name}
-                defaultValue={fields.isFeatured.initialValue}
+                defaultChecked={fields.isFeatured.initialValue === "on"}
               />
               <p className="text-red-500">{fields.isFeatured.errors}</p>
             </div>
@@ -123,14 +135,17 @@ export default function ProductCreateRoute() {
                 key={fields.status.key}
                 name={fields.status.name}
                 defaultValue={fields.status.initialValue}
+                items={statusItems}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select Status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="draft">Draft</SelectItem>
-                  <SelectItem value="published">Published</SelectItem>
-                  <SelectItem value="archived">Archived</SelectItem>
+                  {statusItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <p className="text-red-500">{fields.status.errors}</p>
@@ -142,14 +157,17 @@ export default function ProductCreateRoute() {
                 key={fields.category.key}
                 name={fields.category.name}
                 defaultValue={fields.category.initialValue}
+                items={categoryItems}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select Category" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="men">Men</SelectItem>
-                  <SelectItem value="women">Women</SelectItem>
-                  <SelectItem value="kids">Kids</SelectItem>
+                  {categoryItems.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      {item.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <p className="text-red-500">{fields.category.errors}</p>

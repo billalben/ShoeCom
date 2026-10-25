@@ -41,14 +41,16 @@ export default async function DashboardLayout({
         </nav>
 
         <Sheet>
-          <SheetTrigger asChild>
-            <Button
-              className="shrink-0 md:hidden"
-              variant="outline"
-              size="icon"
-            >
-              <MenuIcon className="h-5 w-5" />
-            </Button>
+          <SheetTrigger
+            render={
+              <Button
+                className="shrink-0 md:hidden"
+                variant="outline"
+                size="icon"
+              />
+            }
+          >
+            <MenuIcon className="h-5 w-5" />
           </SheetTrigger>
           <SheetContent side="left">
             <nav className="mt-5 flex flex-col gap-6 text-lg font-medium">
@@ -62,17 +64,17 @@ export default async function DashboardLayout({
         </Sheet>
 
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="secondary" size="icon" className="rounded-full">
-              <CircleUser className="h-5 w-5" />
-            </Button>
+          <DropdownMenuTrigger
+            render={
+              <Button variant="secondary" size="icon" className="rounded-full" />
+            }
+          >
+            <CircleUser className="h-5 w-5" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>My Account</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <LogoutLink>Logout</LogoutLink>
-            </DropdownMenuItem>
+            <DropdownMenuItem render={<LogoutLink>Logout</LogoutLink>} />
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
