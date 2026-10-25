@@ -26,7 +26,7 @@ export function CategoriesSelection() {
             className="h-full object-cover object-center"
             alt="All Products Image"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-50" />
+          <div className="absolute inset-0 bg-linear-to-b from-transparent to-black opacity-50" />
           <div className="absolute bottom-0 w-full p-6">
             <Link href="/products/all">
               <h3 className="font-semibold text-white">All Products</h3>
@@ -43,7 +43,7 @@ export function CategoriesSelection() {
             className="h-full object-cover object-top"
             alt="Products for men Image"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-55" />
+          <div className="absolute inset-0 bg-linear-to-b from-transparent to-black opacity-55" />
           <div className="absolute bottom-0 w-full p-6">
             <Link href="/products/men">
               <h3 className="font-semibold text-white">Products for Men</h3>
@@ -60,7 +60,7 @@ export function CategoriesSelection() {
             className="h-full object-cover object-top"
             alt="Women product image"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-55" />
+          <div className="absolute inset-0 bg-linear-to-b from-transparent to-black opacity-55" />
           <div className="absolute bottom-0 w-full p-6">
             <Link href="/products/women">
               <h3 className="font-semibold text-white">Products for Women</h3>
