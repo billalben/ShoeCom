@@ -1,33 +1,14 @@
-import prisma from "@/lib/db";
+import { getFeaturedProducts } from "@/lib/catalog";
 import { LoadingProductCard, ProductCard } from "./ProductCard";
 import { Suspense } from "react";
-
-async function getData() {
-  const data = await prisma.product.findMany({
-    where: {
-      status: "published",
-      isFeatured: true,
-    },
-    select: {
-      id: true,
-      name: true,
-      description: true,
-      images: true,
-      price: true,
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-    take: 3,
-  });
-
-  return data;
-}
+import Link from "next/link";
 
 export function FeaturedProducts() {
   return (
     <>
-      <h2 className="text-2xl font-extrabold tracking-tight">Featured Items</h2>
+      <h2 className="pb-2 text-2xl font-extrabold tracking-tight">
+        Featured Items
+      </h2>
       <Suspense fallback={<LoadingRows />}>
         <LoadFeaturedProducts />
       </Suspense>
@@ -36,7 +17,21 @@ export function FeaturedProducts() {
 }
 
 async function LoadFeaturedProducts() {
-  const data = await getData();
+  const data = await getFeaturedProducts();
+
+  if (data.length === 0) {
+    return (
+      <div className="mt-5 rounded-lg border border-dashed py-12 text-center">
+        <p className="text-muted-foreground">No featured shoes right now.</p>
+        <Link
+          href="/products/all"
+          className="mt-2 inline-block text-sm font-semibold text-primary hover:underline"
+        >
+          Browse the full catalog &rarr;
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

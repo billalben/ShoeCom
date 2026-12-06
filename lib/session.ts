@@ -2,12 +2,18 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { auth, type AuthUser } from "@/lib/auth";
 
-/** The current session, read once per request. */
-export const getSession = cache(async () =>
-  auth.api.getSession({ headers: await headers() }),
-);
+/**
+ * The current session, read once per request. `connection()` marks this as
+ * request-time work: Better Auth uses crypto while reading the session, which
+ * Cache Components refuses during a (runtime) prerender.
+ */
+export const getSession = cache(async () => {
+  await connection();
+  return auth.api.getSession({ headers: await headers() });
+});
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
   const session = await getSession();

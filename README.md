@@ -14,17 +14,23 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 ### For shoppers
 
 - Home page with hero banner, category shortcuts, and featured products
-- Product catalog filtered by category (`all`, `men`, `women`, `kids`)
-- Product detail pages with an image gallery and description
-- Shopping bag (cart) that remembers items for signed-in users
+- Product catalog by category (`all`, `men`, `women`, `kids`) with search, sorting, and pagination
+- Mobile navigation drawer, skip link, and keyboard-friendly image gallery
+- Product detail pages with breadcrumbs, an image gallery, description, and related products
+- Size and quantity picker with live stock, toast confirmations, and a shopping bag with quantity controls
+- Checkout with contact and shipping details, a clearly labelled demo payment, and an order confirmation page
 - Account sign-in/sign-up with a hosted login page
+- Search-friendly pages: per-page titles and descriptions, Open Graph tags, product structured data (JSON-LD), `sitemap.xml`, `robots.txt` and a web manifest
+- Accessibility checked with axe (WCAG 2.1 AA): labelled controls, one heading per page, sufficient contrast, and reduced motion when the OS asks for it
 
 ### For the store owner
 
-- Dashboard overview with revenue, sales, product, and user counts
-- 7-day revenue chart and recent sales list
-- Full product management: create, edit, delete, set price/category/status, mark as featured
-- Banner management for the homepage
+- Dashboard overview with revenue, sales, product, and customer counts, a 7-day revenue chart, and recent sales
+- Searchable, sortable, paginated tables for products, orders, and banners, with status filters
+- Full product management: create, edit, delete, set price/category/status, sizes and stock, mark as featured
+- Photo manager: upload more, reorder, set the cover, remove (removed files are deleted from UploadThing)
+- Order detail with guarded status changes; banner management for the homepage
+- Toast confirmation after every change
 - All dashboard routes are protected — only the admin email can access them
 
 ## Tech stack
@@ -85,10 +91,14 @@ lib/                       # Server + shared helpers
 ### How the pieces work together
 
 - **Pages are React Server Components** that query the database directly with Prisma, so most data is fetched and rendered on the server for speed and simplicity.
+- **Caching** uses Next 16 Cache Components (`cacheComponents` in `next.config.mjs`). Product and banner queries in `lib/catalog.ts` are cached with `"use cache"` and tagged (`lib/cache-tags.ts`), so the home, category and product pages ship as a prerendered shell; the parts that need the session (account menu, bag count) stream in behind `<Suspense>`. Admin edits expire the `products`/`banners` tags with `updateTag`, and checkout or a cancelled order expires only the affected `product:<id>` pages. The dashboard, bag and checkout render per request.
+- **Images** go through the Next image optimizer (AVIF, then WebP) at the size each layout needs.
 - **Mutations** (create/edit/delete products and banners, add/remove cart items) are handled by Server Actions in `app/actions.ts`, which validate input with Zod before writing to the database.
 - **Authentication** is self-hosted with Better Auth: users, sessions and accounts live in Postgres, and `app/api/auth/[...all]` serves the auth endpoints. `proxy.ts` gives signed-out visitors a fast redirect to `/sign-in` for `/dashboard` and `/bag`; the real check happens on the server via `lib/session.ts`.
 - **Admin access control** is role-based. `requireAdmin()` runs in the dashboard layout, in every admin server action and in the upload routes, and denies access unless `user.role` is `admin`. Grant it with `pnpm admin:promote <email>`.
-- **The shopping bag** is stored per-user in Upstash Redis under the key `cart-<userId>`, keeping carts fast and separate from the main database.
+- **The shopping bag** lives in Upstash Redis as two hashes per user (`cart:<userId>:qty` and `cart:<userId>:price`, keyed by size/variant). Every write runs one Lua script, so updates are atomic; bags expire after 30 idle days. Prices are always read from Postgres; the stored price only flags changes to the shopper (`lib/cart.ts`).
+- **Checkout** (`app/checkout-actions.ts`) rechecks the bag, then in one transaction decrements stock with conditional updates (so concurrent orders can't oversell) and creates the order and its line items. Each checkout page view carries an idempotency key, so a double submit returns the same order. Payment is a mock: orders are created as paid. Totals come from `lib/pricing.ts` (flat $9.99 shipping, free from $150, no tax).
+- **Orders** can be moved pending → paid → fulfilled, or cancelled, from the dashboard; cancelling returns the items to stock.
 
 ### Data model
 
@@ -96,9 +106,11 @@ The Prisma schema defines these models:
 
 - **User** — accounts (name, unique email, `emailVerified`, `role`: `customer`/`admin`)
 - **Session / Account / Verification / RateLimit** — Better Auth tables (password hashes live in `Account`)
-- **Product** — name, description, price (in cents), images, category (`men`/`women`/`kids`), status (`draft`/`published`/`archived`), and a `isFeatured` flag
-- **Banner** — homepage banner title + image
-- **Order** — amount (in cents), status, and an optional link to a user
+- **Product** — unique `slug` (used in `/product/<slug>`), optional SKU, name, description, price and optional compare-at price (in cents), currency, images, category (`men`/`women`/`kids`), status (`draft`/`published`/`archived`), and an `isFeatured` flag
+- **ProductVariant** — one size of a product with its stock (and optional colour and SKU)
+- **Banner** — homepage banner title, image, optional link, `isActive` and `sortOrder`
+- **Order** — total (in cents), currency, `OrderStatus` (`pending`/`paid`/`fulfilled`/`cancelled`), shipping address, payment reference, and an optional link to a user
+- **OrderItem** — an order line with snapshots of the product name, size, quantity and prices
 
 ## Getting started
 
@@ -128,6 +140,12 @@ The Prisma schema defines these models:
    pnpm db:migrate
    ```
 
+   Optionally load a demo catalog (4 shoes with sizes and stock, 2 banners). Set `SEED_USER_PASSWORD` first to also get test admin/customer accounts and sample orders:
+
+   ```bash
+   pnpm db:seed
+   ```
+
 4. Start the development server:
 
    ```bash
@@ -154,6 +172,7 @@ The Prisma schema defines these models:
 | `UPLOADTHING_TOKEN`        | UploadThing V7 API token (image uploads)                                                  |
 | `RESEND_API_KEY`           | Resend API key. Needed for real email; in development, links print to the console instead |
 | `EMAIL_FROM`               | Sender, e.g. `ShoeCom <noreply@yourdomain.com>`. Needed with `RESEND_API_KEY`             |
+| `SEED_USER_PASSWORD`       | Optional, seed only: creates test admin/customer accounts and sample orders               |
 
 All server variables are validated at startup by `lib/env.ts`.
 
@@ -167,7 +186,7 @@ All server variables are validated at startup by `lib/env.ts`.
 | `pnpm lint`                             | Run ESLint                                                    |
 | `pnpm typecheck`                        | Type-check the project with `tsc --noEmit`                    |
 | `pnpm db:migrate`                       | Create/apply migrations in development (`prisma migrate dev`) |
-| `pnpm db:seed`                          | Run the seed script defined in `prisma.config.ts`             |
+| `pnpm db:seed`                          | Seed the catalog (products with sizes, banners); idempotent   |
 | `pnpm db:generate`                      | Regenerate the Prisma client into `lib/generated/prisma`      |
 | `pnpm db:studio`                        | Browse/edit the database visually                             |
 | `pnpm admin:promote <email> [--revoke]` | Grant or revoke the admin role                                |
@@ -176,7 +195,7 @@ All server variables are validated at startup by `lib/env.ts`.
 
 ## Deployment
 
-The app is built to deploy easily on [Vercel](https://vercel.com/). Connect your repo, set the environment variables above, and Vercel will run the build automatically — it detects pnpm from `pnpm-lock.yaml` and the `packageManager` field, so no install-command override is needed. Remember to point your PostgreSQL, Upstash, UploadThing and Resend services to production credentials, set `BETTER_AUTH_URL` to the production URL, and generate a fresh `BETTER_AUTH_SECRET`.
+The app is built to deploy easily on [Vercel](https://vercel.com/). Connect your repo, set the environment variables above, and Vercel will run the build automatically — it detects pnpm from `pnpm-lock.yaml` and the `packageManager` field, so no install-command override is needed. Remember to point your PostgreSQL, Upstash, UploadThing and Resend services to production credentials, set `BETTER_AUTH_URL` to the production URL (it is also the base for canonical links, the sitemap and Open Graph URLs), and generate a fresh `BETTER_AUTH_SECRET`.
 
 ## Notes
 

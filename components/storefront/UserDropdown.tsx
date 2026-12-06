@@ -22,11 +22,15 @@ export function UserDropdown({ email, name, userImage }: iAppProps) {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" className="relative h-10 w-10 rounded-full" />
+          <Button
+            variant="ghost"
+            className="relative h-10 w-10 rounded-full"
+            aria-label="Account menu"
+          />
         }
       >
         <Avatar className="h-10 w-10">
-          <AvatarImage src={userImage} alt="User Image" />
+          <AvatarImage src={userImage} alt="" />
           <AvatarFallback>{name.slice(0, 3)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>

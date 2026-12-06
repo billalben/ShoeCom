@@ -33,14 +33,23 @@ export const navbarLinks = [
 ];
 
 export function NavbarLinks() {
-  const location = usePathname();
+  return <NavbarLinksList pathname={usePathname()} />;
+}
+
+/** The links; `pathname` null (while prerendering) marks none as current. */
+export function NavbarLinksList({ pathname }: { pathname: string | null }) {
+  const location = pathname;
 
   return (
-    <div className="ml-8 hidden md:flex md:items-center md:justify-center md:gap-x-2">
+    <nav
+      aria-label="Main"
+      className="ml-8 hidden md:flex md:items-center md:justify-center md:gap-x-2"
+    >
       {navbarLinks.map((item) => (
         <Link
           href={item.href}
           key={item.id}
+          aria-current={location === item.href ? "page" : undefined}
           className={cn(
             location === item.href
               ? "text-foreground"
@@ -51,6 +60,6 @@ export function NavbarLinks() {
           {item.name}
         </Link>
       ))}
-    </div>
+    </nav>
   );
 }

@@ -11,45 +11,27 @@ import {
   Line,
 } from "recharts";
 
-interface iAppProps {
-  data: {
-    date: string;
-    revenue: number;
-  }[];
-}
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
 
-const aggregateData = (data: { date: string; revenue: number }[]) => {
-  const aggregated = data.reduce<Record<string, number>>((acc, curr) => {
-    if (acc[curr.date]) {
-      acc[curr.date] += curr.revenue;
-    } else {
-      acc[curr.date] = curr.revenue;
-    }
-    return acc;
-  }, {});
-
-  return Object.keys(aggregated).map((date) => ({
-    date,
-    revenue: aggregated[date],
-  }));
-};
-
-export function Chart({ data }: iAppProps) {
-  const processedData = aggregateData(data);
-
+/** One point per day; revenue in dollars, already summed on the server. */
+export function Chart({ data }: { data: { date: string; revenue: number }[] }) {
   return (
     <ResponsiveContainer width="100%" height={400}>
-      <LineChart data={processedData}>
+      <LineChart data={data}>
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis dataKey="date" />
-        <YAxis />
-        <Tooltip />
+        <YAxis tickFormatter={(value: number) => `$${value}`} />
+        <Tooltip formatter={(value) => usd.format(Number(value))} />
         <Legend />
         <Line
           type="monotone"
           stroke="#3b82f6"
           activeDot={{ r: 8 }}
           dataKey="revenue"
+          name="Revenue"
         />
       </LineChart>
     </ResponsiveContainer>

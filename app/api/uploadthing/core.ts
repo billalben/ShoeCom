@@ -17,13 +17,8 @@ export const ourFileRouter = {
       // Whatever is returned here is accessible in onUploadComplete as `metadata`
       return { userId: user.id };
     })
-    .onUploadComplete(async ({ metadata, file }) => {
-      // This code RUNS ON YOUR SERVER after upload
-      console.log("Upload complete for userId:", metadata.userId);
-
-      console.log("file url", file.ufsUrl);
-
-      // !!! Whatever is returned here is sent to the client side `onClientUploadComplete` callback
+    .onUploadComplete(async ({ metadata }) => {
+      // Returned to the client's `onClientUploadComplete` callback.
       return { uploadedBy: metadata.userId };
     }),
 
@@ -37,13 +32,8 @@ export const ourFileRouter = {
       // Whatever is returned here is accessible in onUploadComplete as `metadata`
       return { userId: user.id };
     })
-    .onUploadComplete(async ({ metadata, file }) => {
-      // This code RUNS ON YOUR SERVER after upload
-      console.log("Upload complete for userId:", metadata.userId);
-
-      console.log("file url", file.ufsUrl);
-
-      // !!! Whatever is returned here is sent to the client side `onClientUploadComplete` callback
+    .onUploadComplete(async ({ metadata }) => {
+      // Returned to the client's `onClientUploadComplete` callback.
       return { uploadedBy: metadata.userId };
     }),
 } satisfies FileRouter;
