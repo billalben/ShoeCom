@@ -20,13 +20,13 @@ This file is the source of truth for the work. Each phase is independently shipp
 
 Checks run during the initial audit:
 
-| Check | Result |
-| --- | --- |
-| `pnpm lint` | Passes with 3 warnings (unused `Skeleton`, `User2`, `UserIcon`) |
-| `npx tsc --noEmit` | Passes |
+| Check               | Result                                                                       |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `pnpm lint`         | Passes with 3 warnings (unused `Skeleton`, `User2`, `UserIcon`)              |
+| `npx tsc --noEmit`  | Passes                                                                       |
 | `pnpm audit --prod` | 1 high-severity transitive vulnerability: `effect <3.20.0` via `uploadthing` |
-| Production build | Not run (requires env/DB) |
-| Runtime/E2E | Not run |
+| Production build    | Not run (requires env/DB)                                                    |
+| Runtime/E2E         | Not run                                                                      |
 
 **Stack:** Next.js 16.4.3 (App Router, webpack), React 19, TypeScript 5.9, Prisma 7 + PostgreSQL, Upstash Redis, Kinde auth, UploadThing, Tailwind CSS 4, Base UI/shadcn, Zod + Conform, Recharts.
 
@@ -384,17 +384,17 @@ Checks run during the initial audit:
 
 ## Phase status
 
-| Phase | Status | Started | Completed | Notes |
-| --- | --- | --- | --- | --- |
-| 0 — Guardrails | Not started | | | |
-| 1 — Security & correctness | Not started | | | |
-| 2 — Data model | Not started | | | |
-| 3 — Commerce core | Not started | | | |
-| 4 — Storefront UX | Not started | | | |
-| 5 — Admin UX | Not started | | | |
-| 6 — Performance & caching | Not started | | | |
-| 7 — SEO & accessibility | Not started | | | |
-| 8 — Quality & operations | Not started | | | |
+| Phase                      | Status      | Started | Completed | Notes |
+| -------------------------- | ----------- | ------- | --------- | ----- |
+| 0 — Guardrails             | Not started |         |           |       |
+| 1 — Security & correctness | Not started |         |           |       |
+| 2 — Data model             | Not started |         |           |       |
+| 3 — Commerce core          | Not started |         |           |       |
+| 4 — Storefront UX          | Not started |         |           |       |
+| 5 — Admin UX               | Not started |         |           |       |
+| 6 — Performance & caching  | Not started |         |           |       |
+| 7 — SEO & accessibility    | Not started |         |           |       |
+| 8 — Quality & operations   | Not started |         |           |       |
 
 ---
 
@@ -412,6 +412,6 @@ Checks run during the initial audit:
 
 ## Progress log
 
-| Date | Phase | Work | Result |
-| --- | --- | --- | --- |
+| Date       | Phase | Work                                          | Result                                        |
+| ---------- | ----- | --------------------------------------------- | --------------------------------------------- |
 | 2026-10-25 | Audit | Initial static review, lint, typecheck, audit | 3 lint warnings, 1 high advisory, no tests/CI |

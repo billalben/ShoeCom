@@ -100,7 +100,9 @@ export default async function ProductsRoute() {
                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
-                          render={<Link href={`/dashboard/products/${item.id}`} />}
+                          render={
+                            <Link href={`/dashboard/products/${item.id}`} />
+                          }
                         >
                           Edit
                         </DropdownMenuItem>

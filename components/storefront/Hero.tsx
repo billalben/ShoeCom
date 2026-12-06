@@ -33,7 +33,7 @@ export async function Hero() {
                 fill
                 className="h-full w-full rounded-xl object-cover"
               />
-              <div className="absolute left-6 top-6 rounded-xl bg-neutral-500/75 px-4 py-2 text-white shadow-lg transition-transform hover:scale-105">
+              <div className="absolute top-6 left-6 rounded-xl bg-neutral-500/75 px-4 py-2 text-white shadow-lg transition-transform hover:scale-105">
                 <h2 className="text-base font-bold tracking-wide lg:text-2xl">
                   {item.title}
                 </h2>

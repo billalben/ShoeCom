@@ -9,23 +9,23 @@
 
 ## 1. Current state (audited)
 
-| Area | Current | Notes |
-| --- | --- | --- |
-| Next.js | `14.2.5` | App Router, Turbopack not enabled |
-| React | `18.x` | `useFormState` used in 3 forms |
-| TypeScript | `^5` | `strict: true`, `moduleResolution: "bundler"` |
-| ESLint | `8` + `.eslintrc.json` | uses removed `next lint` in Next 16 |
-| Tailwind | `3.4.1` | JS config + `tailwindcss-animate` + `withUt` |
-| UI | shadcn/ui on **Radix** | 7 Radix packages, 13 `components/ui/*` files |
-| Package manager | npm | `package-lock.json` committed |
-| ORM | Prisma `5.17` | `prisma-client-js`, no `prisma/migrations/` folder, empty seed |
-| Auth | Kinde `2.3.6` | fine, but old minor |
-| Uploads | UploadThing `6.13` | v7 renames env + file URL fields |
-| Validation | Zod `3.23` + Conform `1.1` | Zod 4 requires a different Conform import |
-| Charts | Recharts `2.12` | simple line chart |
-| Icons | lucide-react `0.414` | v1 removed brand icons / some aliases |
-| Tests | none | no CI, no smoke tests |
-| Runtime | Node `24.21.0`, pnpm `12.4.1` installed | Node 24 is good for Next 16 |
+| Area            | Current                                 | Notes                                                          |
+| --------------- | --------------------------------------- | -------------------------------------------------------------- |
+| Next.js         | `14.2.5`                                | App Router, Turbopack not enabled                              |
+| React           | `18.x`                                  | `useFormState` used in 3 forms                                 |
+| TypeScript      | `^5`                                    | `strict: true`, `moduleResolution: "bundler"`                  |
+| ESLint          | `8` + `.eslintrc.json`                  | uses removed `next lint` in Next 16                            |
+| Tailwind        | `3.4.1`                                 | JS config + `tailwindcss-animate` + `withUt`                   |
+| UI              | shadcn/ui on **Radix**                  | 7 Radix packages, 13 `components/ui/*` files                   |
+| Package manager | npm                                     | `package-lock.json` committed                                  |
+| ORM             | Prisma `5.17`                           | `prisma-client-js`, no `prisma/migrations/` folder, empty seed |
+| Auth            | Kinde `2.3.6`                           | fine, but old minor                                            |
+| Uploads         | UploadThing `6.13`                      | v7 renames env + file URL fields                               |
+| Validation      | Zod `3.23` + Conform `1.1`              | Zod 4 requires a different Conform import                      |
+| Charts          | Recharts `2.12`                         | simple line chart                                              |
+| Icons           | lucide-react `0.414`                    | v1 removed brand icons / some aliases                          |
+| Tests           | none                                    | no CI, no smoke tests                                          |
+| Runtime         | Node `24.21.0`, pnpm `12.4.1` installed | Node 24 is good for Next 16                                    |
 
 ### Code smells found during the audit
 
@@ -47,26 +47,26 @@
 
 ## 2. Target state (latest stable, Oct 2026)
 
-| Package | Target | Decision |
-| --- | --- | --- |
-| Node.js | **24 LTS** | already installed |
-| pnpm | **12.4.1** | pin via `packageManager` |
-| Next.js | **16.4.3** | Turbopack default |
-| React / React DOM | **19.3.1** | required by Next 16 |
-| TypeScript | **5.9.3** | **not 7.x yet** (see decisions) |
-| ESLint | **10.13.0** + flat config | `eslint-config-next@16.4.3` supports ESLint 10 |
-| Tailwind CSS | **4.3.3** + `@tailwindcss/postcss` | CSS-first config |
-| shadcn CLI | **4.22.1** | Base UI is the default since July 2026 |
-| Base UI | **`@base-ui/react@1.9.0`** | installed by shadcn; old package `@base-ui-components/react` is stale |
-| Prisma | **7.10.1** | **not 8.0.0-rc** |
-| UploadThing | **7.7.4** / `@uploadthing/react@7.3.3` | env + URL changes |
-| Zod | **4.6.7** | Conform supports it |
-| Conform | **1.21.2** | import from `@conform-to/zod/v4` |
-| Kinde | **2.13.2** | peer supports Next 16 + React 19 |
-| Recharts | **3.10.1** | simple chart, low risk |
-| lucide-react | **1.61.0** | check icon aliases |
-| Upstash Redis | **1.39.0** | API stable |
-| Tailwind merge / CVA | **3.7.0** / **0.7.1** | Tailwind 4 compatible |
+| Package              | Target                                 | Decision                                                              |
+| -------------------- | -------------------------------------- | --------------------------------------------------------------------- |
+| Node.js              | **24 LTS**                             | already installed                                                     |
+| pnpm                 | **12.4.1**                             | pin via `packageManager`                                              |
+| Next.js              | **16.4.3**                             | Turbopack default                                                     |
+| React / React DOM    | **19.3.1**                             | required by Next 16                                                   |
+| TypeScript           | **5.9.3**                              | **not 7.x yet** (see decisions)                                       |
+| ESLint               | **10.13.0** + flat config              | `eslint-config-next@16.4.3` supports ESLint 10                        |
+| Tailwind CSS         | **4.3.3** + `@tailwindcss/postcss`     | CSS-first config                                                      |
+| shadcn CLI           | **4.22.1**                             | Base UI is the default since July 2026                                |
+| Base UI              | **`@base-ui/react@1.9.0`**             | installed by shadcn; old package `@base-ui-components/react` is stale |
+| Prisma               | **7.10.1**                             | **not 8.0.0-rc**                                                      |
+| UploadThing          | **7.7.4** / `@uploadthing/react@7.3.3` | env + URL changes                                                     |
+| Zod                  | **4.6.7**                              | Conform supports it                                                   |
+| Conform              | **1.21.2**                             | import from `@conform-to/zod/v4`                                      |
+| Kinde                | **2.13.2**                             | peer supports Next 16 + React 19                                      |
+| Recharts             | **3.10.1**                             | simple chart, low risk                                                |
+| lucide-react         | **1.61.0**                             | check icon aliases                                                    |
+| Upstash Redis        | **1.39.0**                             | API stable                                                            |
+| Tailwind merge / CVA | **3.7.0** / **0.7.1**                  | Tailwind 4 compatible                                                 |
 
 ### Explicit non-goals for this migration
 
@@ -130,20 +130,20 @@ Plus the manual route checklist in §7 and a clean browser console.
 
 ## 4. Phase overview
 
-| # | Phase | Risk | Outcome |
-| --- | --- | --- | --- |
-| 0 | Baseline & safety net | Low | backup, screenshots, route list |
-| 1 | npm → pnpm | Low | `pnpm-lock.yaml`, no `package-lock.json` |
-| 2 | Mechanical restructure | Low | `lib/` + `components/` outside `app/` |
-| 3 | Next 16 + React 19 + ESLint | **High** | framework on latest |
-| 4 | Prisma 7 | **High** | Rust-free client + migrations baseline |
-| 5 | UploadThing 7 | Medium | new token + `ufs.sh` URLs |
-| 6 | Tailwind 4 | Medium | CSS-first config |
-| 7 | shadcn on Base UI | **High** | Radix deps removed |
-| 8 | Forms + Zod 4 | Medium | correct form state |
-| 9 | Remaining deps | Low | Recharts/Lucide/etc. |
-| 10 | App refactor | Medium | structure, auth, actions, errors |
-| 11 | QA + CI + docs | Low | deployable, documented |
+| #   | Phase                       | Risk     | Outcome                                  |
+| --- | --------------------------- | -------- | ---------------------------------------- |
+| 0   | Baseline & safety net       | Low      | backup, screenshots, route list          |
+| 1   | npm → pnpm                  | Low      | `pnpm-lock.yaml`, no `package-lock.json` |
+| 2   | Mechanical restructure      | Low      | `lib/` + `components/` outside `app/`    |
+| 3   | Next 16 + React 19 + ESLint | **High** | framework on latest                      |
+| 4   | Prisma 7                    | **High** | Rust-free client + migrations baseline   |
+| 5   | UploadThing 7               | Medium   | new token + `ufs.sh` URLs                |
+| 6   | Tailwind 4                  | Medium   | CSS-first config                         |
+| 7   | shadcn on Base UI           | **High** | Radix deps removed                       |
+| 8   | Forms + Zod 4               | Medium   | correct form state                       |
+| 9   | Remaining deps              | Low      | Recharts/Lucide/etc.                     |
+| 10  | App refactor                | Medium   | structure, auth, actions, errors         |
+| 11  | QA + CI + docs              | Low      | deployable, documented                   |
 
 ---
 
@@ -357,7 +357,10 @@ lib/
    - `app/dashboard/banner/create/page.tsx`
    - `app/components/dashboard/EditForm.tsx`
    ```tsx
-   const [lastResult, action, isPending] = useActionState(createProduct, undefined);
+   const [lastResult, action, isPending] = useActionState(
+     createProduct,
+     undefined,
+   );
    ```
    This is a React 19 change; the forms refactor in Phase 8 handles the rest.
 6. ESLint:
@@ -521,7 +524,7 @@ Revert the PR. If Turbopack is the blocker, try `next build --webpack` temporari
     new PrismaPg({
       connectionString: process.env.DATABASE_URL!,
       ssl: { rejectUnauthorized: false }, // only if the provider requires it
-    })
+    });
     ```
     Prefer proper CA configuration when possible.
 
@@ -547,12 +550,12 @@ Revert the PR and restore the DB backup if any migration was applied.
 
 ### Breaking changes to handle
 
-| v6 | v7 |
-| --- | --- |
-| `UPLOADTHING_APP_ID` + `UPLOADTHING_SECRET` | **`UPLOADTHING_TOKEN`** |
-| `file.url` | `file.ufsUrl` (`url` deprecated) |
-| `utfs.io/f/...` | `https://<APP_ID>.ufs.sh/f/...` (old host still works) |
-| `withUt` for Tailwind 3 | `@import "uploadthing/tw/v4"` for Tailwind 4 |
+| v6                                          | v7                                                     |
+| ------------------------------------------- | ------------------------------------------------------ |
+| `UPLOADTHING_APP_ID` + `UPLOADTHING_SECRET` | **`UPLOADTHING_TOKEN`**                                |
+| `file.url`                                  | `file.ufsUrl` (`url` deprecated)                       |
+| `utfs.io/f/...`                             | `https://<APP_ID>.ufs.sh/f/...` (old host still works) |
+| `withUt` for Tailwind 3                     | `@import "uploadthing/tw/v4"` for Tailwind 4           |
 
 ### Steps
 
@@ -730,6 +733,7 @@ migrate button to base-ui
 ```
 
 The skill:
+
 - migrates one component + its usages,
 - keeps both libraries installed while migrating,
 - writes `.migration/<component>.md`,
@@ -737,23 +741,24 @@ The skill:
 - typechecks/builds before reporting success.
 
 Do **not** run a blind `shadcn init` that overwrites `components.json` / `globals.css` / custom variants. If needed, update `components.json` manually:
+
 - `"style": "base-vega"` (or the chosen `base-*` style — **cannot change later**)
 - `"iconLibrary": "lucide"`
 - correct aliases from Phase 2
 
 ### Component order
 
-| Order | Component | Why / usage |
-| --- | --- | --- |
-| 1 | `button` | used everywhere; foundation |
-| 2 | `input`, `textarea`, `label` | plain controls |
-| 3 | `card`, `table`, `skeleton` | layout only |
-| 4 | `switch` | form bug fix in Phase 8 |
-| 5 | `select` | product status/category |
-| 6 | `dropdown-menu` | navbar + dashboard |
-| 7 | `sheet` | mobile dashboard nav |
-| 8 | `avatar` | user dropdown + recent sales |
-| 9 | `carousel` | product images / hero |
+| Order | Component                    | Why / usage                  |
+| ----- | ---------------------------- | ---------------------------- |
+| 1     | `button`                     | used everywhere; foundation  |
+| 2     | `input`, `textarea`, `label` | plain controls               |
+| 3     | `card`, `table`, `skeleton`  | layout only                  |
+| 4     | `switch`                     | form bug fix in Phase 8      |
+| 5     | `select`                     | product status/category      |
+| 6     | `dropdown-menu`              | navbar + dashboard           |
+| 7     | `sheet`                      | mobile dashboard nav         |
+| 8     | `avatar`                     | user dropdown + recent sales |
+| 9     | `carousel`                   | product images / hero        |
 
 ### Usage changes to apply
 
@@ -781,7 +786,12 @@ Do **not** run a blind `shadcn init` that overwrites `components.json` / `global
    ```
 2. **Buttons that are links**: do **not** use `<Button render={<Link />} />` — shadcn's Base UI Button always applies `role="button"` and would override the link semantics. Use:
    ```tsx
-   <Link className={buttonVariants({ variant: "ghost", size: "sm" })} href="/...">…</Link>
+   <Link
+     className={buttonVariants({ variant: "ghost", size: "sm" })}
+     href="/..."
+   >
+     …
+   </Link>
    ```
    Places to update: navbar sign-in/register, bag “Shop Now”, dashboard back buttons, product cards, etc.
 3. **Select** (Base UI requires `items` for label rendering):
@@ -792,14 +802,22 @@ Do **not** run a blind `shadcn init` that overwrites `components.json` / `global
      { value: "archived", label: "Archived" },
    ];
 
-   <Select name="status" defaultValue={fields.status.initialValue} items={statusItems}>
-     <SelectTrigger><SelectValue placeholder="Select Status" /></SelectTrigger>
+   <Select
+     name="status"
+     defaultValue={fields.status.initialValue}
+     items={statusItems}
+   >
+     <SelectTrigger>
+       <SelectValue placeholder="Select Status" />
+     </SelectTrigger>
      <SelectContent>
        {statusItems.map((item) => (
-         <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+         <SelectItem key={item.value} value={item.value}>
+           {item.label}
+         </SelectItem>
        ))}
      </SelectContent>
-   </Select>
+   </Select>;
    ```
    Same for category.
 4. **Switch** uses `defaultChecked`, not `defaultValue` (fix in Phase 8 with Conform).
@@ -816,9 +834,11 @@ pnpm remove @radix-ui/react-avatar @radix-ui/react-dialog \
 ```
 
 Then verify:
+
 ```bash
 grep -r "@radix-ui" app components lib
 ```
+
 should return nothing.
 
 ### Acceptance (per component)
@@ -854,7 +874,7 @@ should return nothing.
      images: z.preprocess(
        (value) => (typeof value === "string" ? JSON.parse(value) : value),
        z.array(z.string().min(1)).min(1, "At least one image is required"),
-     )
+     );
      ```
      and submit the hidden input as `JSON.stringify(images)`.
    - `isFeatured`: normalize before boolean:
@@ -862,7 +882,7 @@ should return nothing.
      isFeatured: z.preprocess(
        (v) => v === "on" || v === "true" || v === true,
        z.boolean(),
-     )
+     );
      ```
    - `bannerSchema.imageString`: add `.min(1)`.
    - Error messages: use the string form or `{ error: "..." }`; avoid removed Zod 3 options.
@@ -1192,43 +1212,43 @@ Update `.env.example` to the final env list.
 
 ### Next 14 → 16
 
-| Issue | Fix |
-| --- | --- |
-| `next lint` removed | `eslint .` + flat config |
+| Issue                        | Fix                                     |
+| ---------------------------- | --------------------------------------- |
+| `next lint` removed          | `eslint .` + flat config                |
 | Sync `params`/`searchParams` | `await props.params` / `PageProps<...>` |
-| `unstable_noStore` | remove or `await connection()` |
-| Turbopack default | remove `--turbopack` flags; test build |
-| `revalidateTag` signature | second cache-profile arg (if used) |
-| `middleware` → `proxy` | rename (not used here) |
-| `useFormState` | `useActionState` |
-| ESLint 8 legacy config | flat config for ESLint 10 |
+| `unstable_noStore`           | remove or `await connection()`          |
+| Turbopack default            | remove `--turbopack` flags; test build  |
+| `revalidateTag` signature    | second cache-profile arg (if used)      |
+| `middleware` → `proxy`       | rename (not used here)                  |
+| `useFormState`               | `useActionState`                        |
+| ESLint 8 legacy config       | flat config for ESLint 10               |
 
 ### Radix → Base UI
 
-| Radix | Base UI |
-| --- | --- |
-| `asChild` | `render={<Component />}` |
-| `defaultValue` on Switch | `defaultChecked` |
-| `Select` label without `items` | pass `items` to Root |
-| `Button asChild` with link | `buttonVariants` on `<Link>` |
-| `Dialog.Portal/Overlay/Content` | `Dialog.Portal/Backdrop/Viewport/Popup` |
-| `data-[state=open]` | `data-open` / `data-starting-style` / `data-ending-style` |
-| `@radix-ui/react-*` | `@base-ui/react/*` via shadcn wrappers |
+| Radix                           | Base UI                                                   |
+| ------------------------------- | --------------------------------------------------------- |
+| `asChild`                       | `render={<Component />}`                                  |
+| `defaultValue` on Switch        | `defaultChecked`                                          |
+| `Select` label without `items`  | pass `items` to Root                                      |
+| `Button asChild` with link      | `buttonVariants` on `<Link>`                              |
+| `Dialog.Portal/Overlay/Content` | `Dialog.Portal/Backdrop/Viewport/Popup`                   |
+| `data-[state=open]`             | `data-open` / `data-starting-style` / `data-ending-style` |
+| `@radix-ui/react-*`             | `@base-ui/react/*` via shadcn wrappers                    |
 
 ### Tailwind 4
 
-| v3 | v4 |
-| --- | --- |
-| `@tailwind base/components/utilities` | `@import "tailwindcss"` |
-| `tailwind.config.ts` | `@theme` / `@theme inline` |
-| `tailwindcss-animate` | `tw-animate-css` |
-| `tailwindcss` PostCSS plugin | `@tailwindcss/postcss` |
-| `outline-none` | `outline-hidden` |
-| `shadow-sm` | `shadow-xs` |
-| `rounded-sm` | `rounded-xs` |
-| `ring` | `ring-3` |
-| `bg-gradient-to-r` | `bg-linear-to-r` |
-| `withUt(config)` | `@import "uploadthing/tw/v4"` |
+| v3                                    | v4                            |
+| ------------------------------------- | ----------------------------- |
+| `@tailwind base/components/utilities` | `@import "tailwindcss"`       |
+| `tailwind.config.ts`                  | `@theme` / `@theme inline`    |
+| `tailwindcss-animate`                 | `tw-animate-css`              |
+| `tailwindcss` PostCSS plugin          | `@tailwindcss/postcss`        |
+| `outline-none`                        | `outline-hidden`              |
+| `shadow-sm`                           | `shadow-xs`                   |
+| `rounded-sm`                          | `rounded-xs`                  |
+| `ring`                                | `ring-3`                      |
+| `bg-gradient-to-r`                    | `bg-linear-to-r`              |
+| `withUt(config)`                      | `@import "uploadthing/tw/v4"` |
 
 ### Prisma 7
 

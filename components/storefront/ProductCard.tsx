@@ -45,7 +45,7 @@ export function ProductCard({ item }: iAppProps) {
       <div className="border-t p-4">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold">{item.name}</h1>
-          <h3 className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary ring-1 ring-inset ring-primary/10">
+          <h3 className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary ring-1 ring-primary/10 ring-inset">
             ${item.price}
           </h3>
         </div>

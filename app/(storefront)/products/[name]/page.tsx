@@ -57,7 +57,7 @@ export default async function CategoriesPage({
         {data.length > 0 ? (
           data.map((item) => <ProductCard item={item} key={item.id} />)
         ) : (
-          <p className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+          <p className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
             No products found
           </p>
         )}

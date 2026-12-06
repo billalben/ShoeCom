@@ -12,6 +12,7 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 ## Features
 
 ### For shoppers
+
 - Home page with hero banner, category shortcuts, and featured products
 - Product catalog filtered by category (`all`, `men`, `women`, `kids`)
 - Product detail pages with an image gallery and description
@@ -19,6 +20,7 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 - Account sign-in/sign-up with a hosted login page
 
 ### For the store owner
+
 - Dashboard overview with revenue, sales, product, and user counts
 - 7-day revenue chart and recent sales list
 - Full product management: create, edit, delete, set price/category/status, mark as featured
@@ -27,17 +29,17 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 
 ## Tech stack
 
-| Technology | Role |
-| --- | --- |
-| [Next.js 16](https://nextjs.org/) (App Router, webpack) | Web framework: pages, server components, server actions, API routes |
-| React 19 + TypeScript 5.9 | UI and type-safe code |
-| [Prisma 7](https://www.prisma.io/) + PostgreSQL | Database ORM (driver adapter, generated client in `lib/generated/prisma`) |
-| [Upstash Redis](https://upstash.com/) | Fast serverless cache used to store each user's shopping bag |
-| [Kinde](https://kinde.com/) | Authentication (login, sign-up, user sessions) |
-| [UploadThing](https://uploadthing.com/) | Image uploads for products and banners |
+| Technology                                                                       | Role                                                                                           |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [Next.js 16](https://nextjs.org/) (App Router, webpack)                          | Web framework: pages, server components, server actions, API routes                            |
+| React 19 + TypeScript 5.9                                                        | UI and type-safe code                                                                          |
+| [Prisma 7](https://www.prisma.io/) + PostgreSQL                                  | Database ORM (driver adapter, generated client in `lib/generated/prisma`)                      |
+| [Upstash Redis](https://upstash.com/)                                            | Fast serverless cache used to store each user's shopping bag                                   |
+| [Kinde](https://kinde.com/)                                                      | Authentication (login, sign-up, user sessions)                                                 |
+| [UploadThing](https://uploadthing.com/)                                          | Image uploads for products and banners                                                         |
 | [Tailwind CSS 4](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/) | Styling (CSS-first config in `app/globals.css`) and UI components (Base UI, `base-nova` style) |
-| [Zod](https://zod.dev/) + [Conform](https://conform.guide/) | Form validation for product and banner forms |
-| [Recharts](https://recharts.org/) | Dashboard revenue chart |
+| [Zod](https://zod.dev/) + [Conform](https://conform.guide/)                      | Form validation for product and banner forms                                                   |
+| [Recharts](https://recharts.org/)                                                | Dashboard revenue chart                                                                        |
 
 ## Architecture
 
@@ -126,33 +128,33 @@ The Prisma schema defines four models:
 
 ### Environment variables
 
-| Variable | Purpose |
-| --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string for Prisma |
-| `KINDE_CLIENT_ID` | Kinde application client ID |
-| `KINDE_CLIENT_SECRET` | Kinde application client secret |
-| `KINDE_ISSUER_URL` | Kinde issuer/tenant URL |
-| `KINDE_SITE_URL` | Public site URL used by Kinde |
-| `KINDE_POST_LOGIN_REDIRECT_URL` | Where users land after login |
-| `KINDE_POST_LOGOUT_REDIRECT_URL` | Where users land after logout |
-| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST endpoint (cart storage) |
-| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token |
-| `UPLOADTHING_TOKEN` | UploadThing V7 API token (image uploads) |
-| `ADMIN_USER_DASHBOARD` | Email of the user allowed to access the admin dashboard |
+| Variable                         | Purpose                                                 |
+| -------------------------------- | ------------------------------------------------------- |
+| `DATABASE_URL`                   | PostgreSQL connection string for Prisma                 |
+| `KINDE_CLIENT_ID`                | Kinde application client ID                             |
+| `KINDE_CLIENT_SECRET`            | Kinde application client secret                         |
+| `KINDE_ISSUER_URL`               | Kinde issuer/tenant URL                                 |
+| `KINDE_SITE_URL`                 | Public site URL used by Kinde                           |
+| `KINDE_POST_LOGIN_REDIRECT_URL`  | Where users land after login                            |
+| `KINDE_POST_LOGOUT_REDIRECT_URL` | Where users land after logout                           |
+| `UPSTASH_REDIS_REST_URL`         | Upstash Redis REST endpoint (cart storage)              |
+| `UPSTASH_REDIS_REST_TOKEN`       | Upstash Redis REST token                                |
+| `UPLOADTHING_TOKEN`              | UploadThing V7 API token (image uploads)                |
+| `ADMIN_USER_DASHBOARD`           | Email of the user allowed to access the admin dashboard |
 
 ## Scripts
 
-| Command | Description |
-| --- | --- |
-| `pnpm dev` | Start the development server |
-| `pnpm build` | Build the app for production |
-| `pnpm start` | Run the production build |
-| `pnpm lint` | Run ESLint |
-| `pnpm typecheck` | Type-check the project with `tsc --noEmit` |
-| `pnpm db:migrate` | Create/apply migrations in development (`prisma migrate dev`) |
-| `pnpm db:seed` | Run the seed script defined in `prisma.config.ts` |
-| `pnpm db:generate` | Regenerate the Prisma client into `lib/generated/prisma` |
-| `pnpm db:studio` | Browse/edit the database visually |
+| Command            | Description                                                   |
+| ------------------ | ------------------------------------------------------------- |
+| `pnpm dev`         | Start the development server                                  |
+| `pnpm build`       | Build the app for production                                  |
+| `pnpm start`       | Run the production build                                      |
+| `pnpm lint`        | Run ESLint                                                    |
+| `pnpm typecheck`   | Type-check the project with `tsc --noEmit`                    |
+| `pnpm db:migrate`  | Create/apply migrations in development (`prisma migrate dev`) |
+| `pnpm db:seed`     | Run the seed script defined in `prisma.config.ts`             |
+| `pnpm db:generate` | Regenerate the Prisma client into `lib/generated/prisma`      |
+| `pnpm db:studio`   | Browse/edit the database visually                             |
 
 > The repo is pinned to pnpm 12.4.1 (see `packageManager` in `package.json`). Use `pnpm install --frozen-lockfile` in CI and deployments so the committed `pnpm-lock.yaml` is authoritative.
 

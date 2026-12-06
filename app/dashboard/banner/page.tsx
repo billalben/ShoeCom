@@ -92,7 +92,9 @@ export default async function BannerRoute() {
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                           render={
-                            <Link href={`/dashboard/banner/${item.id}/delete`} />
+                            <Link
+                              href={`/dashboard/banner/${item.id}/delete`}
+                            />
                           }
                         >
                           Delete

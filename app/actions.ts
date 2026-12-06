@@ -57,10 +57,7 @@ export async function createProduct(
   redirect("/dashboard/products");
 }
 
-export async function editProduct(
-  _prevState: ActionState,
-  formData: FormData,
-) {
+export async function editProduct(_prevState: ActionState, formData: FormData) {
   const { getUser } = getKindeServerSession();
   const user = await getUser();
 
