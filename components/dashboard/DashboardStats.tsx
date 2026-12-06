@@ -1,91 +1,97 @@
 import prisma from "@/lib/db";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { DollarSign, PartyPopper, ShoppingBag, User2 } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
+import { REVENUE_STATUSES } from "@/lib/order-status";
 
 async function getData() {
-  const [user, products, order] = await Promise.all([
-    prisma.user.findMany({
-      select: {
-        id: true,
-      },
-    }),
-
-    prisma.product.findMany({
-      select: {
-        id: true,
-      },
-    }),
-
-    // Revenue counts only paid and fulfilled orders.
-    prisma.order.findMany({
-      where: { status: { in: ["paid", "fulfilled"] } },
-      select: {
-        amount: true,
-      },
+  // Counted in the database: nothing here loads rows into memory.
+  const [users, products, published, sales] = await Promise.all([
+    prisma.user.count(),
+    prisma.product.count(),
+    prisma.product.count({ where: { status: "published" } }),
+    prisma.order.aggregate({
+      where: { status: { in: REVENUE_STATUSES } },
+      _sum: { amount: true },
+      _count: true,
     }),
   ]);
 
   return {
-    user,
+    users,
     products,
-    order,
+    published,
+    revenue: sales._sum.amount ?? 0,
+    orders: sales._count,
   };
 }
 
-export async function DashboardStats() {
-  const { products, user, order } = await getData();
+const STATS = [
+  { title: "Total Revenue", icon: DollarSign, color: "text-green-500" },
+  { title: "Sales", icon: ShoppingBag, color: "text-blue-500" },
+  { title: "Products", icon: PartyPopper, color: "text-indigo-500" },
+  { title: "Customers", icon: User2, color: "text-orange-500" },
+];
 
-  const totalAmount = order.reduce((accumulator, currentValue) => {
-    return accumulator + currentValue.amount;
-  }, 0);
+function StatCard({
+  index,
+  value,
+  note,
+}: {
+  index: number;
+  value: React.ReactNode;
+  note: React.ReactNode;
+}) {
+  const { title, icon: Icon, color } = STATS[index];
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between pb-2">
+        <CardTitle>{title}</CardTitle>
+        <Icon className={`h-4 w-4 ${color}`} aria-hidden="true" />
+      </CardHeader>
+      <CardContent>
+        <div className="text-2xl font-bold">{value}</div>
+        <div className="text-xs text-muted-foreground">{note}</div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export async function DashboardStats() {
+  const { users, products, published, revenue, orders } = await getData();
 
   return (
     <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle>Total Revenue</CardTitle>
-          <DollarSign className="h-4 w-4 text-green-500" />
-        </CardHeader>
-        <CardContent>
-          <p className="text-2xl font-bold">{formatCurrency(totalAmount)}</p>
-          <p className="text-xs text-muted-foreground">Based on 100 Charges</p>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle>Total Sales</CardTitle>
-          <ShoppingBag className="h-4 w-4 text-blue-500" />
-        </CardHeader>
-        <CardContent>
-          <p className="text-2xl font-bold">+{order.length}</p>
-          <p className="text-xs text-muted-foreground">
-            Total Sales on ShoeCom
-          </p>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle>Total Products</CardTitle>
-          <PartyPopper className="h-4 w-4 text-indigo-500" />
-        </CardHeader>
-        <CardContent>
-          <p className="text-2xl font-bold">{products.length}</p>
-          <p className="text-xs text-muted-foreground">
-            Total Products created
-          </p>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle>Total Users</CardTitle>
-          <User2 className="h-4 w-4 text-orange-500" />
-        </CardHeader>
-        <CardContent>
-          <p className="text-2xl font-bold">{user.length}</p>
-          <p className="text-xs text-muted-foreground">Total Users Signed Up</p>
-        </CardContent>
-      </Card>
+      <StatCard
+        index={0}
+        value={formatCurrency(revenue)}
+        note="Paid and fulfilled orders"
+      />
+      <StatCard
+        index={1}
+        value={orders}
+        note={
+          orders === 1 ? "Paid or fulfilled order" : "Paid or fulfilled orders"
+        }
+      />
+      <StatCard index={2} value={products} note={`${published} published`} />
+      <StatCard index={3} value={users} note="Signed-up accounts" />
+    </div>
+  );
+}
+
+export function DashboardStatsSkeleton() {
+  return (
+    <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+      {STATS.map((_, index) => (
+        <StatCard
+          key={index}
+          index={index}
+          value={<Skeleton className="h-8 w-24" />}
+          note={<Skeleton className="mt-1 h-3 w-32" />}
+        />
+      ))}
     </div>
   );
 }

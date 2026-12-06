@@ -1,5 +1,8 @@
 import type { OrderStatus } from "@/lib/generated/prisma/client";
 
+/** Orders that count as revenue (money taken and not refunded). */
+export const REVENUE_STATUSES: OrderStatus[] = ["paid", "fulfilled"];
+
 /** Allowed admin moves. Fulfilled and cancelled orders are final. */
 export const ORDER_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   pending: ["paid", "cancelled"],
