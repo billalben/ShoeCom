@@ -15,6 +15,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatCurrency } from "@/lib/format";
+import { formatOrderNumber } from "@/lib/pricing";
+import { ORDER_STATUS_LABEL } from "@/lib/order-status";
+import Link from "next/link";
 
 async function getData() {
   const data = await prisma.order.findMany({
@@ -23,6 +26,7 @@ async function getData() {
       createdAt: true,
       status: true,
       id: true,
+      orderNumber: true,
       user: {
         select: {
           name: true,
@@ -52,7 +56,7 @@ export default async function OrdersPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Customer</TableHead>
-              <TableHead>Type</TableHead>
+              <TableHead>Order</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Date</TableHead>
               <TableHead className="text-right">Amount</TableHead>
@@ -69,8 +73,15 @@ export default async function OrdersPage() {
                     {item.user?.email}
                   </p>
                 </TableCell>
-                <TableCell>Order</TableCell>
-                <TableCell>{item.status}</TableCell>
+                <TableCell>
+                  <Link
+                    href={`/dashboard/orders/${item.id}`}
+                    className="font-medium text-primary hover:underline"
+                  >
+                    {formatOrderNumber(item.orderNumber)}
+                  </Link>
+                </TableCell>
+                <TableCell>{ORDER_STATUS_LABEL[item.status]}</TableCell>
                 <TableCell>
                   {new Intl.DateTimeFormat("en-US").format(item.createdAt)}
                 </TableCell>

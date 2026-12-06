@@ -20,6 +20,7 @@ async function getData() {
       createdAt: {
         gte: sevenDaysAgo,
       },
+      status: { in: ["paid", "fulfilled"] },
     },
     select: {
       amount: true,

@@ -17,7 +17,9 @@ async function getData() {
       },
     }),
 
+    // Revenue counts only paid and fulfilled orders.
     prisma.order.findMany({
+      where: { status: { in: ["paid", "fulfilled"] } },
       select: {
         amount: true,
       },

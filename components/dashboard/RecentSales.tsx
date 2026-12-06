@@ -5,6 +5,7 @@ import { formatCurrency } from "@/lib/format";
 
 async function getData() {
   const data = await prisma.order.findMany({
+    where: { status: { in: ["paid", "fulfilled"] } },
     select: {
       amount: true,
       id: true,
