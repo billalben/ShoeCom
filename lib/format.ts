@@ -13,3 +13,8 @@ export function formatCurrency(cents: number) {
 export function centsToDollarInput(cents: number) {
   return (cents / 100).toFixed(2);
 }
+
+/** Sort shoe sizes naturally: "7", "7.5", "8", "10" (not "10", "7", ...). */
+export function bySize(a: { size: string }, b: { size: string }) {
+  return a.size.localeCompare(b.size, undefined, { numeric: true });
+}

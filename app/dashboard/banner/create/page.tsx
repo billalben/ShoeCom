@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod/v4";
@@ -67,6 +68,49 @@ export default function CreateBannerRoute() {
                 placeholder="Create title for Banner"
               />
               <p className="text-red-500">{fields.title.errors}</p>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <Label htmlFor="banner-link">Link (optional)</Label>
+              <Input
+                id="banner-link"
+                name={fields.linkUrl.name}
+                key={fields.linkUrl.key}
+                defaultValue={fields.linkUrl.initialValue as string | undefined}
+                placeholder="/products/men"
+              />
+              <p className="text-red-500">{fields.linkUrl.errors}</p>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div className="flex flex-col gap-3">
+                <Label htmlFor="banner-sort">Sort order</Label>
+                <Input
+                  id="banner-sort"
+                  name={fields.sortOrder.name}
+                  key={fields.sortOrder.key}
+                  defaultValue={
+                    (fields.sortOrder.initialValue as string | undefined) ?? "0"
+                  }
+                  type="number"
+                  min="0"
+                  step="1"
+                />
+                <p className="text-sm text-muted-foreground">
+                  Lower numbers show first.
+                </p>
+                <p className="text-red-500">{fields.sortOrder.errors}</p>
+              </div>
+              <div className="flex flex-col gap-3">
+                <Label htmlFor="banner-active">Show on homepage</Label>
+                <Switch
+                  id="banner-active"
+                  name={fields.isActive.name}
+                  key={fields.isActive.key}
+                  defaultChecked
+                />
+                <p className="text-red-500">{fields.isActive.errors}</p>
+              </div>
             </div>
 
             <div className="flex flex-col gap-3">

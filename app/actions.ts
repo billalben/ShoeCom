@@ -12,6 +12,7 @@ import { redis } from "@/lib/redis";
 import { requireAdmin, requireUser } from "@/lib/session";
 import { Prisma } from "@/lib/generated/prisma/client";
 import { limitAdmin, limitCart, RateLimitError } from "@/lib/ratelimit";
+import { uniqueProductSlug } from "@/lib/slug";
 
 type ActionState = SubmissionResult | undefined;
 
@@ -46,6 +47,14 @@ async function requireAdminWrite() {
   return user;
 }
 
+/** True when a unique constraint (e.g. product SKU) rejected the write. */
+function isUniqueViolation(error: unknown) {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2002"
+  );
+}
+
 const rateLimitedReply = (submission: {
   reply: (o: { formErrors: string[] }) => SubmissionResult;
 }) => submission.reply({ formErrors: [new RateLimitError().message] });
@@ -71,17 +80,22 @@ export async function createProduct(
 
   if (!(await limitAdmin(user.id))) return rateLimitedReply(submission);
 
-  await prisma.product.create({
-    data: {
-      name: submission.value.name,
-      description: submission.value.description,
-      status: submission.value.status,
-      price: submission.value.price,
-      images: submission.value.images,
-      category: submission.value.category,
-      isFeatured: submission.value.isFeatured,
-    },
-  });
+  const { variants, ...product } = submission.value;
+
+  try {
+    await prisma.product.create({
+      data: {
+        ...product,
+        slug: await uniqueProductSlug(product.name),
+        variants: { create: variants },
+      },
+    });
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
+    return submission.reply({
+      fieldErrors: { sku: ["Another product already uses this SKU"] },
+    });
+  }
 
   revalidatePath("/dashboard/products");
   revalidateStorefront();
@@ -104,22 +118,42 @@ export async function editProduct(_prevState: ActionState, formData: FormData) {
 
   const productId = parseId(formData.get("productId"));
 
-  await orNotFound(
-    prisma.product.update({
-      where: {
-        id: productId,
-      },
-      data: {
-        name: submission.value.name,
-        description: submission.value.description,
-        category: submission.value.category,
-        price: submission.value.price,
-        isFeatured: submission.value.isFeatured,
-        status: submission.value.status,
-        images: submission.value.images,
-      },
-    }),
-  );
+  const { variants, ...product } = submission.value;
+  const sizes = variants.map((variant) => variant.size);
+
+  try {
+    // Slug stays as created so existing links keep working. Sizes are synced:
+    // removed sizes are deleted (order lines keep their snapshot), the rest
+    // are upserted so their ids, and references to them, are kept.
+    await orNotFound(
+      prisma.$transaction([
+        prisma.product.update({
+          where: { id: productId },
+          data: {
+            ...product,
+            // Clearing the inputs must clear the columns.
+            sku: product.sku ?? null,
+            compareAtPrice: product.compareAtPrice ?? null,
+          },
+        }),
+        prisma.productVariant.deleteMany({
+          where: { productId, size: { notIn: sizes } },
+        }),
+        ...variants.map((variant) =>
+          prisma.productVariant.upsert({
+            where: { productId_size: { productId, size: variant.size } },
+            create: { productId, ...variant },
+            update: { stock: variant.stock },
+          }),
+        ),
+      ]),
+    );
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
+    return submission.reply({
+      fieldErrors: { sku: ["Another product already uses this SKU"] },
+    });
+  }
 
   revalidatePath("/dashboard/products");
   revalidateStorefront();
@@ -157,10 +191,7 @@ export async function createBanner(
   if (!(await limitAdmin(user.id))) return rateLimitedReply(submission);
 
   await prisma.banner.create({
-    data: {
-      title: submission.value.title,
-      imageString: submission.value.imageString,
-    },
+    data: submission.value,
   });
 
   revalidatePath("/dashboard/banner");
@@ -180,6 +211,25 @@ export async function deleteBanner(formData: FormData) {
   revalidateStorefront();
 
   redirect("/dashboard/banner");
+}
+
+export async function toggleBannerActive(formData: FormData) {
+  await requireAdminWrite();
+
+  const bannerId = parseId(formData.get("bannerId"));
+  const banner = await prisma.banner.findUnique({
+    where: { id: bannerId },
+    select: { isActive: true },
+  });
+  if (!banner) notFound();
+
+  await prisma.banner.update({
+    where: { id: bannerId },
+    data: { isActive: !banner.isActive },
+  });
+
+  revalidatePath("/dashboard/banner");
+  revalidateStorefront();
 }
 
 export async function addItem(productId: string) {

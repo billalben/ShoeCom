@@ -14,12 +14,15 @@ async function fetchProductsByCategory(
   const data = await prisma.product.findMany({
     select: {
       id: true,
+      slug: true,
+      compareAtPrice: true,
       name: true,
       images: true,
       price: true,
       description: true,
     },
     where: whereClause,
+    orderBy: { createdAt: "desc" },
   });
 
   return data;

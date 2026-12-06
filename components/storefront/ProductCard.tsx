@@ -9,14 +9,16 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import Image from "next/image";
 import Link from "next/link";
-import { formatCurrency } from "@/lib/format";
+import { Price } from "./Price";
 
 interface iAppProps {
   item: {
     id: string;
+    slug: string;
     name: string;
     description: string;
     price: number;
+    compareAtPrice: number | null;
     images: string[];
   };
 }
@@ -47,7 +49,7 @@ export function ProductCard({ item }: iAppProps) {
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold">{item.name}</h1>
           <h3 className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary ring-1 ring-primary/10 ring-inset">
-            {formatCurrency(item.price)}
+            <Price price={item.price} compareAtPrice={item.compareAtPrice} />
           </h3>
         </div>
         <p
@@ -58,7 +60,7 @@ export function ProductCard({ item }: iAppProps) {
         </p>
 
         <Link
-          href={`/product/${item.id}`}
+          href={`/product/${item.slug}`}
           className={buttonVariants({ className: "w-full" })}
         >
           Learn More!

@@ -32,6 +32,7 @@ import { useState } from "react";
 
 import Image from "next/image";
 import { SubmitButton } from "@/components/SubmitButtons";
+import { ProductInventoryFields } from "@/components/dashboard/ProductInventoryFields";
 
 const statusItems = [
   { value: "draft", label: "Draft" },
@@ -121,6 +122,15 @@ export default function ProductCreateRoute() {
               />
               <p className="text-red-500">{fields.price.errors}</p>
             </div>
+
+            <ProductInventoryFields
+              fields={fields}
+              defaults={{
+                sku: fields.sku.initialValue as string | undefined,
+                compareAtPrice: fields.compareAtPrice.initialValue as
+                  string | undefined,
+              }}
+            />
 
             <div className="flex flex-col gap-3">
               <Label>Featured Product</Label>

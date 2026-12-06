@@ -1,3 +1,4 @@
+import { toggleBannerActive } from "@/app/actions";
 import prisma from "@/lib/db";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -30,9 +31,7 @@ import Link from "next/link";
 
 async function getData() {
   const data = await prisma.banner.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
   });
 
   return data;
@@ -64,6 +63,9 @@ export default async function BannerRoute() {
               <TableRow>
                 <TableHead>Image</TableHead>
                 <TableHead>Title</TableHead>
+                <TableHead>Link</TableHead>
+                <TableHead>Order</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead className="text-end">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -81,6 +83,23 @@ export default async function BannerRoute() {
                     />
                   </TableCell>
                   <TableCell className="font-medium">{item.title}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {item.linkUrl ?? "—"}
+                  </TableCell>
+                  <TableCell>{item.sortOrder}</TableCell>
+                  <TableCell>
+                    <form action={toggleBannerActive}>
+                      <input type="hidden" name="bannerId" value={item.id} />
+                      <Button
+                        type="submit"
+                        size="sm"
+                        variant={item.isActive ? "secondary" : "outline"}
+                        aria-label={`${item.isActive ? "Hide" : "Show"} banner ${item.title}`}
+                      >
+                        {item.isActive ? "Active" : "Hidden"}
+                      </Button>
+                    </form>
+                  </TableCell>
                   <TableCell className="text-end">
                     <DropdownMenu>
                       <DropdownMenuTrigger

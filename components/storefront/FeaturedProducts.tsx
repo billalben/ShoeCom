@@ -10,6 +10,8 @@ async function getData() {
     },
     select: {
       id: true,
+      slug: true,
+      compareAtPrice: true,
       name: true,
       description: true,
       images: true,

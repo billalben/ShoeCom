@@ -7,12 +7,12 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import Image from "next/image";
+import Link from "next/link";
 
 async function getData() {
   const data = await prisma.banner.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
+    where: { isActive: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
   });
 
   return data;
@@ -35,7 +35,16 @@ export async function Hero() {
               />
               <div className="absolute top-6 left-6 rounded-xl bg-neutral-500/75 px-4 py-2 text-white shadow-lg transition-transform hover:scale-105">
                 <h2 className="text-base font-bold tracking-wide lg:text-2xl">
-                  {item.title}
+                  {item.linkUrl ? (
+                    <Link
+                      href={item.linkUrl}
+                      className="after:absolute after:inset-0"
+                    >
+                      {item.title}
+                    </Link>
+                  ) : (
+                    item.title
+                  )}
                 </h2>
               </div>
             </div>

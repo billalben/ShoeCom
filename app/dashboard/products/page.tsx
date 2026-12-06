@@ -34,9 +34,14 @@ async function getData() {
     orderBy: {
       createdAt: "desc",
     },
+    include: { variants: { select: { stock: true } } },
   });
 
-  return data;
+  return data.map(({ variants, ...product }) => ({
+    ...product,
+    sizes: variants.length,
+    stock: variants.reduce((total, variant) => total + variant.stock, 0),
+  }));
 }
 
 export default async function ProductsRoute() {
@@ -69,6 +74,7 @@ export default async function ProductsRoute() {
                 <TableHead>Name</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Price</TableHead>
+                <TableHead>Stock</TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead className="text-end">Actions</TableHead>
               </TableRow>
@@ -88,6 +94,13 @@ export default async function ProductsRoute() {
                   <TableCell>{item.name}</TableCell>
                   <TableCell>{item.status}</TableCell>
                   <TableCell>{formatCurrency(item.price)}</TableCell>
+                  <TableCell>
+                    {item.sizes === 0 ? (
+                      <span className="text-muted-foreground">No sizes</span>
+                    ) : (
+                      `${item.stock} in ${item.sizes} sizes`
+                    )}
+                  </TableCell>
                   <TableCell>
                     {new Intl.DateTimeFormat("en-US").format(item.createdAt)}
                   </TableCell>

@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ChevronLeft, XIcon } from "lucide-react";
 import Link from "next/link";
 import { SubmitButton } from "../SubmitButtons";
+import { ProductInventoryFields } from "./ProductInventoryFields";
 import { Switch } from "@/components/ui/switch";
 import Image from "next/image";
 import { UploadDropzone } from "@/lib/uploadthing";
@@ -44,6 +45,9 @@ interface iAppProps {
     images: string[];
     category: $Enums.Category;
     isFeatured: boolean;
+    sku: string | null;
+    compareAtPrice: number | null;
+    variants: { size: string; stock: number }[];
   };
 }
 
@@ -139,6 +143,21 @@ export function EditForm({ data }: iAppProps) {
               />
               <p className="text-red-500">{fields.price.errors}</p>
             </div>
+
+            <ProductInventoryFields
+              fields={fields}
+              defaults={{
+                sku: data.sku ?? undefined,
+                compareAtPrice:
+                  data.compareAtPrice === null
+                    ? undefined
+                    : centsToDollarInput(data.compareAtPrice),
+                variants: data.variants.map(({ size, stock }) => ({
+                  size,
+                  stock,
+                })),
+              }}
+            />
 
             <div className="flex flex-col gap-3">
               <Label>Featured Product</Label>

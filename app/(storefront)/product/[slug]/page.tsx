@@ -4,19 +4,20 @@ import { ImageSlider } from "@/components/storefront/ImageSlider";
 import prisma from "@/lib/db";
 
 import { StarIcon } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { addItem } from "@/app/actions";
-import { formatCurrency } from "@/lib/format";
+import { Price } from "@/components/storefront/Price";
 
-async function getData(productId: string) {
+async function getData(slug: string) {
   // Drafts and archived products are not public, even by direct link.
   const data = await prisma.product.findFirst({
     where: {
-      id: productId,
+      slug,
       status: "published",
     },
     select: {
       price: true,
+      compareAtPrice: true,
       images: true,
       description: true,
       name: true,
@@ -24,18 +25,26 @@ async function getData(productId: string) {
     },
   });
 
-  if (!data) return notFound();
+  if (!data) {
+    // Links from before slugs existed used the product id: send them on.
+    const legacy = await prisma.product.findFirst({
+      where: { id: slug, status: "published" },
+      select: { slug: true },
+    });
+    if (legacy) permanentRedirect(`/product/${legacy.slug}`);
+    notFound();
+  }
 
   return data;
 }
 
-export default async function ProductIdRoute({
+export default async function ProductRoute({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }) {
-  const { id } = await params;
-  const data = await getData(id);
+  const { slug } = await params;
+  const data = await getData(slug);
   const addProductToShoppingCart = addItem.bind(null, data.id);
 
   return (
@@ -48,7 +57,7 @@ export default async function ProductIdRoute({
             {data.name}
           </h1>
           <p className="mt-3 text-2xl text-gray-900">
-            {formatCurrency(data.price)}
+            <Price price={data.price} compareAtPrice={data.compareAtPrice} />
           </p>
           <div className="mt-3 flex items-center gap-1">
             {Array.from({ length: 5 }).map((_, index) => (
