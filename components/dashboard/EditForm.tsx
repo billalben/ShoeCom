@@ -24,7 +24,7 @@ import Link from "next/link";
 import { SubmitButton } from "../SubmitButtons";
 import { Switch } from "@/components/ui/switch";
 import Image from "next/image";
-import { UploadDropzone } from "@/lib/uplaodthing";
+import { UploadDropzone } from "@/lib/uploadthing";
 import { useState } from "react";
 import { useActionState } from "react";
 import { editProduct } from "@/app/actions";

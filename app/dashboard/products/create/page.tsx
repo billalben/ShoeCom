@@ -1,7 +1,7 @@
 "use client";
 
 import { createProduct } from "@/app/actions";
-import { UploadDropzone } from "@/lib/uplaodthing";
+import { UploadDropzone } from "@/lib/uploadthing";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,

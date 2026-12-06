@@ -6,7 +6,6 @@ import prisma from "@/lib/db";
 import { StarIcon } from "lucide-react";
 import { notFound } from "next/navigation";
 import { addItem } from "@/app/actions";
-import { Skeleton } from "@/components/ui/skeleton";
 
 async function getData(productId: string) {
   const data = await prisma.product.findUnique({

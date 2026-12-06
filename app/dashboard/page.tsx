@@ -45,7 +45,7 @@ export default async function Dashboard() {
     <>
       <DashboardStats />
 
-      <div className="md:gp-8 mt-10 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="md:gap-8 mt-10 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader>
             <CardTitle>Transactions</CardTitle>
