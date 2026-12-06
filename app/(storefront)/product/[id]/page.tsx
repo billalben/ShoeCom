@@ -6,7 +6,6 @@ import prisma from "@/lib/db";
 import { StarIcon } from "lucide-react";
 import { notFound } from "next/navigation";
 import { addItem } from "@/app/actions";
-import { Skeleton } from "@/components/ui/skeleton";
 
 async function getData(productId: string) {
   const data = await prisma.product.findUnique({
@@ -42,7 +41,7 @@ export default async function ProductIdRoute({
         <ImageSlider images={data.images} />
 
         <div>
-          <h1 className="text-3xl font-extrabold uppercase tracking-wide text-gray-900">
+          <h1 className="text-3xl font-extrabold tracking-wide text-gray-900 uppercase">
             {data.name}
           </h1>
           <p className="mt-3 text-2xl text-gray-900">${data.price}</p>

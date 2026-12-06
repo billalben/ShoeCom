@@ -1,0 +1,453 @@
+# ShoeCom — Improvement Plan
+
+A phase-by-phase plan for improving code quality, security, data model, storefront UX, admin UX, performance, SEO, accessibility, and operations.
+
+This file is the source of truth for the work. Each phase is independently shippable and has explicit acceptance criteria. Update the checkboxes and the progress log as work lands.
+
+---
+
+## How to use this file
+
+1. Work phases in order unless a phase is explicitly marked as reorderable.
+2. Do not start a phase until the previous phase's acceptance criteria pass.
+3. Keep each phase as a reviewable PR (or a small series of PRs).
+4. After each phase, run `pnpm lint`, `pnpm typecheck`, `pnpm build`, and the tests added so far.
+5. Record decisions and progress at the bottom of this file.
+
+---
+
+## Current snapshot
+
+Checks run during the initial audit:
+
+| Check               | Result                                                                       |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `pnpm lint`         | Passes with 3 warnings (unused `Skeleton`, `User2`, `UserIcon`)              |
+| `npx tsc --noEmit`  | Passes                                                                       |
+| `pnpm audit --prod` | 1 high-severity transitive vulnerability: `effect <3.20.0` via `uploadthing` |
+| Production build    | Not run (requires env/DB)                                                    |
+| Runtime/E2E         | Not run                                                                      |
+
+**Stack:** Next.js 16.4.3 (App Router, webpack), React 19, TypeScript 5.9, Prisma 7 + PostgreSQL, Upstash Redis, Kinde auth, UploadThing, Tailwind CSS 4, Base UI/shadcn, Zod + Conform, Recharts.
+
+---
+
+## What is already solid
+
+- Clear separation between `app/` routes, `components/`, `lib/`, and `prisma/`.
+- Server-side Zod validation on product and banner mutations.
+- Admin mutations re-check authorization server-side, not only in the layout.
+- Dashboard access is gated in `app/dashboard/layout.tsx`.
+- Good use of React Server Components and route-level loading skeletons.
+- Product and category data are queried on the server; no unnecessary client data fetching.
+- README and MIGRATION documentation are detailed and accurate.
+- `.env` is git-ignored; only `.env.example` is tracked.
+- Prisma 7 driver adapter and generated-client setup are modern.
+
+---
+
+## Findings by severity
+
+### Critical
+
+- [ ] **Checkout is non-functional.** `CheckoutButton` renders `type="submit"` but is not inside a `<form>` and has no action (`app/(storefront)/bag/page.tsx:79`, `components/SubmitButtons.tsx:72`). There is no order-creation flow, no `OrderItem` model, and no payment step.
+- [ ] **Money units are inconsistent.** The schema/README imply cents (`DashboardStats`, `RecentSales`, `OrdersPage` divide by 100), but `app/(storefront)/product/[id]/page.tsx:48`, `components/storefront/ProductCard.tsx:49`, and `app/(storefront)/bag/page.tsx:61` render raw integers. The admin price placeholder is `$55`, which encourages entering dollars. Standardize on integer cents and format centrally.
+- [ ] **Draft/archived products are public.** `app/(storefront)/product/[id]/page.tsx` queries by ID without a status filter, and `addItem` in `app/actions.ts` does not check status. Direct links can view or add unpublished products.
+- [x] **Admin guard can fail open.** Authorization is duplicated in 7 places and compares `user.email !== process.env.ADMIN_USER_DASHBOARD`. If the env var is missing and the user object has no email, the check can pass. Centralize a fail-closed `requireAdmin()`.
+- [x] **Auth creation route is fragile.** `app/api/auth/creation/route.ts` hardcodes localhost and `https://shoe-billal.vercel.app`, mutates on GET, races on concurrent first login, never updates changed profile data, and throws a generic error.
+- [ ] **Mobile storefront navigation is missing.** `NavbarLinks` is `hidden md:flex` and there is no hamburger menu, so mobile users cannot reach category pages.
+
+### High
+
+- [ ] **Upload hygiene.** Submitted image URLs are not allowlisted, uploaded files are not deleted when a product/banner is deleted, and `app/api/uploadthing/core.ts` still logs to `console`.
+- [ ] **Cart integrity.** `app/actions.ts` uses Redis read-modify-write (lost updates under concurrency), has no TTL, no quantity update, no stock check, and no rate limit. `Navbar` calls Redis with `cart-undefined` for signed-out visitors.
+- [ ] **No security headers.** No CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, or `Permissions-Policy`. `poweredByHeader` is on.
+- [x] **No environment validation.** `DATABASE_URL!` and Redis env vars are assumed present; missing values fail at runtime rather than build time.
+- [x] **Known dependency vulnerability.** `effect <3.20.0` (high) through `uploadthing`. Upgrade or pin a patched version.
+- [ ] **Bag empty state is mispositioned.** `app/(storefront)/bag/page.tsx:27` uses absolute positioning without a positioned ancestor and can overlap the navbar.
+- [ ] **Data model incomplete for commerce.** No product slug, SKU, sizes/colors, inventory, currency, `updatedAt`, order line items, address, or payment reference.
+- [ ] **No DB indexes** for the common filters: product status/category/featured/createdAt and order user/createdAt.
+
+### Medium
+
+- [ ] **Broad revalidation.** `revalidatePath("/", "layout")` runs after every mutation, invalidating the whole app.
+- [ ] **Unhandled action errors.** `idSchema.parse` and Prisma errors (for example deleting a missing ID) surface as 500s instead of form errors or 404s.
+- [ ] **Duplicated action code.** `app/actions.ts` is 259 lines with repeated admin checks, validation, revalidation, and redirects.
+- [ ] **Form value reset after server validation.** `EditForm.tsx` uses `defaultValue={data.*}` instead of `fields.*.initialValue`; keyed fields can reset to stale DB values after a failed submit.
+- [ ] **Missing error/404 pages.** No `error.tsx`, `not-found.tsx`, or `global-error.tsx`.
+- [ ] **No tests or CI.** No unit, integration, or E2E tests and no GitHub Actions workflow.
+- [x] **No `format` scripts** despite Prettier being installed.
+- [x] **TypeScript 2017 target and `allowJs: true`** are unnecessary for this codebase.
+- [x] **Typo in filename** `lib/uplaodthing.ts` should be `lib/uploadthing.ts`.
+- [x] **Unused dependency** `cn` (the package, not the local `cn()` helper).
+- [x] **Copy and layout bugs:** delete-banner page says “Delete Product”; `md:gp-8` typo in `app/dashboard/page.tsx`; banner table image alt says “Product Image”.
+- [ ] **Dashboard stats are inefficient and hardcoded.** All orders are loaded to compute sums; “Based on 100 Charges” is static.
+- [ ] **No pagination** for dashboard products, orders, or the catalog.
+- [x] **`AGENTS.md` and `MIGRATION.md` are untracked.**
+
+### Low / polish
+
+- [ ] **Accessibility:** labels lack `htmlFor`/`id`; errors lack `role="alert"` and `aria-describedby`; icon-only buttons lack accessible names; gallery thumbnails are clickable `<div>`s; multiple `<h1>`s; generic alt text; low-contrast gray text.
+- [ ] **SEO:** root metadata says “Create Next App”; no per-page metadata, canonical URLs, sitemap, robots, manifest, OG images, or JSON-LD.
+- [ ] **UX polish:** no toasts, no optimistic cart feedback, no empty states in dashboard tables, no search/sort/filter, no quantity controls, no size picker, no related products, no breadcrumbs.
+- [ ] **Fake rating:** product page always renders 5 stars without rating data.
+- [ ] **Performance:** `images.unoptimized: true`; no `sizes`/`priority`; large local assets; UploadThing SSR plugin and CSS loaded on every route; anonymous Redis round-trip per request.
+- [ ] **Dark mode tokens exist but there is no toggle.**
+- [x] **Unused assets** `public/vercel.svg` and `public/next.svg`.
+- [ ] **Category grid** omits Kids while the nav includes it.
+- [ ] **Hero has no fallback** when there are zero banners (empty carousel with controls).
+- [ ] **UploadThing dropzone only appears when all images are removed**; cannot append more images to an existing product.
+- [ ] **Duplicate TypeScript types** in components instead of Prisma-derived types; several `as` casts.
+- [ ] **No observability** (Sentry/OTel) or structured logging.
+
+---
+
+## Phase 0 — Guardrails and hygiene
+
+**Goal:** Make the repo safe to change and establish a reliable verification loop. No user-facing behavior changes.
+
+**Depends on:** none.
+
+### Tasks
+
+- [x] Fix the 3 lint warnings (`Skeleton` in product page, `User2` in banner page, `UserIcon` in products page).
+- [x] Add scripts: `format`, `format:check`, `test` (placeholder until Phase 8), `check` (`lint && typecheck`).
+- [x] Add `.node-version` (or `.nvmrc`) matching `engines.node`.
+- [x] Update `tsconfig.json`: target `ES2022`, remove `allowJs`.
+- [x] Rename `lib/uplaodthing.ts` to `lib/uploadthing.ts` and update imports.
+- [x] Remove the unused `cn` npm dependency.
+- [x] Remove unused `public/vercel.svg` and `public/next.svg`.
+- [x] Fix `md:gp-8` in `app/dashboard/page.tsx`, the delete-banner button copy, and banner image alt text.
+- [x] Add `import "server-only"` to `lib/db.ts` and `lib/redis.ts`.
+- [x] Add a Zod env module (`lib/env.ts`) validating all server env vars at startup; replace `!` assertions.
+- [x] Add `.github/workflows/ci.yml`: pnpm install with cache, `lint`, `typecheck`, `format:check`, `build`.
+- [x] Decide whether to commit `AGENTS.md` and `MIGRATION.md` (committed; `AGENTS.md` is Prettier-ignored because `next dev` regenerates it).
+- [x] Add `.prettierignore` (generated Prisma client, `.next`, lockfile).
+
+### Acceptance criteria
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, and `pnpm build` pass locally.
+- CI runs on pull requests and is green.
+- Missing env vars produce a clear, actionable error before the app starts.
+- No unused dependencies or lint warnings.
+
+---
+
+## Phase 1a — Replace Kinde with Better Auth
+
+**Goal:** Own authentication end to end: users, sessions and roles live in our Postgres, with no hosted auth vendor. Admin access comes from a `role` column instead of an env-var email.
+
+**Depends on:** Phase 0. **Blocks:** the rest of Phase 1 (`requireAdmin()`), Phase 3 (checkout user).
+
+**Decisions:** Better Auth 1.7 (self-hosted library). Email + password with email verification and password reset. Database sessions. Role stored as a server-only `user.additionalFields.role` (`customer` | `admin`, `input: false`), not the admin plugin: we don't need ban or impersonation. Verification and reset emails are sent with Resend when `RESEND_API_KEY`/`EMAIL_FROM` are set; otherwise logged to the console in development and skipped (with an error log) in production, so tokens never reach production logs. Auth rate limiting uses Better Auth's built-in limiter with `storage: "database"`. Google/GitHub sign-in is deferred.
+
+### Tasks
+
+- [x] Install `better-auth` (+ `resend`); remove `@kinde-oss/kinde-auth-nextjs`.
+- [x] Schema: reshape `User` to Better Auth's model (`name`, unique `email`, `emailVerified`, `image`, `updatedAt`, `role`), add `Session`, `Account`, `Verification`, `RateLimit` (generate with `npx auth@latest generate`, then hand-merge). Rename the `Order.User` relation to `user`. One Prisma migration that maps existing columns (`firstName`+`lastName` → `name`, `profileImage` → `image`) and handles legacy Kinde users (see open question).
+- [x] `lib/auth.ts`: the `betterAuth()` instance (Prisma adapter, email/password, verification, reset, rate-limit rules for sign-in/sign-up/reset, `nextCookies()` last).
+- [x] `lib/session.ts` (server-only, wrapped in React `cache`): `getCurrentUser()`, `requireUser()`, `requireAdmin()`. Both `require*` helpers fail closed.
+- [x] `lib/auth-client.ts`: `createAuthClient` from `better-auth/react`.
+- [x] `lib/email.ts`: `sendEmail()` (Resend, or the console in dev) plus verification and reset templates.
+- [x] Route handler `app/api/auth/[...all]/route.ts`; delete `app/api/auth/[kindeAuth]` and `app/api/auth/creation`.
+- [x] Pages under `app/(auth)/`: `sign-in`, `sign-up`, `forgot-password`, `reset-password`, `verify-email` (the "check your inbox" screen). Client forms with Zod validation, accessible labels and errors.
+- [x] Replace every Kinde call: `app/actions.ts` (admin actions → `requireAdmin()`, cart actions → `requireUser()`), `app/dashboard/layout.tsx`, `app/(storefront)/bag/page.tsx`, `app/api/uploadthing/core.ts`, `components/storefront/Navbar.tsx` (also skip the Redis lookup when signed out), `components/storefront/UserDropdown.tsx` (client `SignOutButton`).
+- [x] `proxy.ts`: optimistic redirect to `/sign-in?next=…` for `/dashboard` and `/bag` using `getSessionCookie`; the real check stays in layouts/actions.
+- [x] `scripts/make-admin.ts` + `pnpm admin:promote <email>` to grant the admin role.
+- [x] Env: drop `KINDE_*` and `ADMIN_USER_DASHBOARD`; add `BETTER_AUTH_SECRET` (≥32 chars), `BETTER_AUTH_URL`, `RESEND_API_KEY` and `EMAIL_FROM` (required in production only). Update `lib/env.ts`, `.env.example`, the CI workflow, and README.
+
+### Acceptance criteria
+
+- Sign up → verification link → signed in; sign out; sign in; forgot/reset password all work locally.
+- A signed-in non-admin is redirected away from `/dashboard`, and admin server actions/uploads reject them.
+- `pnpm admin:promote` grants dashboard access; there is no email-based admin check left in the code.
+- Repeated failed sign-ins are rate limited.
+- No `kinde` references remain; lint, typecheck, format and build pass.
+
+---
+
+## Phase 1 — Security and correctness
+
+**Goal:** Fix bugs that expose data, break the store, or leave the admin surface weak.
+
+**Depends on:** Phase 0.
+
+### Tasks
+
+- [ ] ~~Create `lib/auth.ts` with `getCurrentUser()` and `requireAdmin()`~~ → done in Phase 1a (`lib/session.ts`, role-based).
+- [ ] Replace every inline admin check (`app/actions.ts`, `app/dashboard/layout.tsx`, `app/api/uploadthing/core.ts`).
+- [ ] Filter product reads by `status: published` on the product detail page; return `notFound()` for other statuses.
+- [ ] Reject adding non-published products to the cart.
+- [ ] Standardize money as integer cents; add `lib/format.ts` with `formatCurrency(cents)` and use it everywhere.
+- [ ] Fix the admin price input to accept dollars and convert to cents (or clearly label the field as cents).
+- [ ] ~~Harden `app/api/auth/creation/route.ts`~~ → route is deleted in Phase 1a.
+- [ ] Add an image URL allowlist (UploadThing hosts only) to `productSchema` and `bannerSchema`.
+- [ ] Fix the bag empty-state positioning with flex centering.
+- [ ] Add security headers in `next.config.mjs` or `proxy.ts`: HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame protection; set `poweredByHeader: false`.
+- [ ] Add rate limiting with `@upstash/ratelimit` for cart mutations and admin writes.
+- [x] Resolve the `effect` advisory (upgrade `uploadthing`, or add a pnpm override to `>=3.20.0`).
+- [ ] Handle Prisma `P2025` and Zod parse failures in actions with typed form errors or `notFound()` instead of 500s.
+- [ ] Add `error.tsx`, `global-error.tsx`, and `not-found.tsx` for storefront and dashboard.
+- [ ] Remove `console.log` from UploadThing handlers and replace with a small logger.
+
+### Acceptance criteria
+
+- A draft product returns 404 and cannot be added to the cart.
+- Missing `ADMIN_USER_DASHBOARD` denies dashboard and mutation access.
+- All prices render consistently as currency (for example `$129.99`).
+- `pnpm audit --prod` reports no high/critical issues.
+- Security headers are present on responses.
+- Failed mutations render form errors, never unhandled 500s.
+
+---
+
+## Phase 2 — Data model foundations
+
+**Goal:** Make the database capable of representing a real shoe store.
+
+**Depends on:** Phase 1.
+
+### Tasks
+
+- [ ] Add `Product.slug` (unique), `sku`, `updatedAt`, `currency`, and optional `compareAtPrice`.
+- [ ] Add product variants: `ProductVariant` with `size`, `color`, `stock`, and optional `sku`.
+- [ ] Add `OrderItem` with product/variant references, quantity, unit price, and line total.
+- [ ] Extend `Order` with `currency`, shipping address fields, payment reference, and an `OrderStatus` enum.
+- [ ] Add `User.role` (or rely on Kinde roles) and make `email` unique.
+- [ ] Add `Banner.isActive`, `sortOrder`, and optional `linkUrl`.
+- [ ] Add `@@index` entries for product status/category/featured/createdAt and order user/createdAt.
+- [ ] Rename the capitalized `User` relation field on `Order` to `user`.
+- [ ] Create a migration and apply it in development.
+- [ ] Expand `prisma/seed.ts` with realistic products, variants, banners, and users.
+- [ ] Update queries and forms to use the new fields; add slug-based product URLs with redirects from old IDs if needed.
+
+### Acceptance criteria
+
+- Migrations apply cleanly on a fresh database and on the existing dev database.
+- Seed creates a browsable catalog with sizes and stock.
+- Storefront and dashboard still build and render with the new schema.
+- Common dashboard queries use indexes.
+
+---
+
+## Phase 3 — Commerce core
+
+**Goal:** Complete the purchase flow from cart to order.
+
+**Depends on:** Phase 2.
+
+### Tasks
+
+- [ ] Add cart quantity increment/decrement and remove-line actions with stock validation.
+- [ ] Make cart writes atomic (Redis hash/Lua or a transaction) and add a TTL.
+- [ ] Store enough cart data to detect stale prices; revalidate against the DB at checkout.
+- [ ] Calculate subtotal, shipping, tax, and total in one shared server helper.
+- [ ] Add a checkout form: contact details, shipping address, and order review.
+- [ ] Create orders transactionally: validate stock, decrement inventory, create `Order` + `OrderItem`s, clear the cart.
+- [ ] Add an order confirmation page with a clear order number.
+- [ ] Add admin order detail and status transitions (pending → paid → fulfilled → cancelled).
+- [ ] Implement payment: Stripe test mode, or an explicitly labeled mock payment for demo purposes.
+- [ ] Add idempotency for checkout submission (double-click protection).
+- [ ] Add rate limiting to checkout.
+
+### Acceptance criteria
+
+- A signed-in user can add items, change quantities, check out, and see a confirmation.
+- The order appears in the dashboard with line items and the correct total.
+- Stock cannot go negative under concurrent checkout.
+- Cart is cleared only after a successful order.
+- Cancelling an unpaid order restores stock.
+
+---
+
+## Phase 4 — Storefront UX
+
+**Goal:** Make the store pleasant and usable on mobile and desktop.
+
+**Depends on:** Phase 2 (variants), can run alongside Phase 3.
+
+### Tasks
+
+- [ ] Add a mobile navigation drawer with all categories, account, and bag.
+- [ ] Add product search, sort (newest, price), and category filters.
+- [ ] Add pagination or infinite scroll to the catalog.
+- [ ] Add size and color selection, quantity picker, and stock feedback on product pages.
+- [ ] Add breadcrumbs, category links, and related products by category.
+- [ ] Replace the fake 5-star rating with real review data or remove it.
+- [ ] Add a global toast system for add-to-cart and errors.
+- [ ] Add empty states for featured products, catalog, and bag.
+- [ ] Add homepage fallbacks when there are no banners or featured products.
+- [ ] Add Kids to the category grid.
+- [ ] Add image `alt` text from product names and `sizes`/`priority` where appropriate.
+- [ ] Add a skip link, focus states, and keyboard support for gallery thumbnails.
+- [ ] Make dashboard tables responsive (cards on small screens) if not handled in Phase 5.
+- [ ] Decide whether to implement a dark-mode toggle or remove unused dark tokens.
+
+### Acceptance criteria
+
+- The storefront is fully usable at 375 px width.
+- Search, sort, filter, and pagination work without full-page reloads.
+- A product cannot be added without selecting an available size when variants exist.
+- All interactive elements are reachable and operable by keyboard.
+- Every list has a designed empty and loading state.
+
+---
+
+## Phase 5 — Admin UX
+
+**Goal:** Make the dashboard efficient for day-to-day store management.
+
+**Depends on:** Phase 3 for orders.
+
+### Tasks
+
+- [ ] Add search, sort, and pagination to the products, banners, and orders tables.
+- [ ] Add status badges and consistent date/currency formatting.
+- [ ] Add toast feedback for create, edit, delete, and order updates.
+- [ ] Add confirm dialogs instead of dedicated delete pages, or keep pages but add existence checks.
+- [ ] Add image management: append uploads, reorder, delete, and cleanup from UploadThing.
+- [ ] Add an order detail view with customer, items, totals, and status actions.
+- [ ] Replace in-memory dashboard stats with `aggregate`/`count` queries.
+- [ ] Remove the hardcoded “Based on 100 Charges” copy.
+- [ ] Add empty states to every table.
+- [ ] Add `loading.tsx` and `Suspense` boundaries for dashboard routes.
+- [ ] Associate every label with its input and surface field errors accessibly.
+
+### Acceptance criteria
+
+- The admin can find, edit, and delete a product without scanning the full table.
+- Order status can be changed from the dashboard.
+- Dashboard initial load does not fetch all orders to compute totals.
+- Every mutation gives visible success/error feedback.
+
+---
+
+## Phase 6 — Performance and caching
+
+**Goal:** Improve Core Web Vitals and reduce database/Redis work.
+
+**Depends on:** Phases 2–4.
+
+### Tasks
+
+- [ ] Enable Next image optimization; configure `formats` and allowed qualities; keep the UploadThing remote allowlist.
+- [ ] Add `sizes` to all responsive images and `priority` to the hero/LCP image.
+- [ ] Convert large local JPEGs to WebP/AVIF where appropriate.
+- [ ] Lazy-load dashboard-only client code (UploadThing dropzone, Recharts).
+- [ ] Move the UploadThing SSR plugin and CSS out of the root layout if possible.
+- [x] Skip the Redis cart lookup for signed-out visitors in `Navbar` (done in Phase 1a).
+- [ ] Add `Suspense` boundaries around dashboard stats, recent sales, hero, and featured products.
+- [ ] Use `select` projections and `aggregate`/`count` instead of loading full rows.
+- [ ] Add pagination at the query level.
+- [ ] Replace broad `revalidatePath("/", "layout")` with targeted paths or cache tags.
+- [ ] Evaluate Next 16 `cacheComponents` + `use cache` + `cacheTag`/`revalidateTag` for the storefront; keep dashboard and session-dependent routes dynamic.
+- [ ] Add `optimizePackageImports` for icon/chart packages where useful.
+- [ ] Measure before/after with Lighthouse and Next build output.
+
+### Acceptance criteria
+
+- Storefront LCP and CLS meet a reasonable target (for example LCP < 2.5 s on a mid-tier mobile profile).
+- Stored images are served in a modern format at the right size.
+- Dashboard stats use database aggregates, not full-table reads.
+- Catalog and dashboard lists are paginated.
+- No signed-out request performs a Redis cart lookup.
+
+---
+
+## Phase 7 — SEO and accessibility
+
+**Goal:** Make the store discoverable and usable by everyone.
+
+**Depends on:** Phase 4 for page structure.
+
+### Tasks
+
+- [ ] Set `metadataBase`, a title template, description, Open Graph, and Twitter metadata in the root layout.
+- [ ] Add `generateMetadata` for product and category pages (title, description, canonical, OG image).
+- [ ] Add `sitemap.ts`, `robots.ts`, and `manifest.ts`.
+- [ ] Add JSON-LD `Product`/`Offer` and `BreadcrumbList` structured data.
+- [ ] Fix heading hierarchy: one `<h1>` per page; card titles become `<h3>`.
+- [ ] Associate labels and inputs; add `aria-invalid`, `aria-describedby`, and `role="alert"` for errors.
+- [ ] Give every icon-only button an accessible name.
+- [ ] Convert gallery thumbnails to buttons and add arrow-key support.
+- [ ] Add visible focus styles and a skip link.
+- [ ] Audit color contrast and fix low-contrast text.
+- [ ] Respect `prefers-reduced-motion` for carousels and transitions.
+- [ ] Ensure the admin area is `noindex`.
+
+### Acceptance criteria
+
+- Every page has a unique title and description.
+- `sitemap.xml`, `robots.txt`, and the manifest are served correctly.
+- axe DevTools reports no serious/critical issues on the main routes.
+- All primary flows are completable with the keyboard alone.
+- Product pages expose valid structured data.
+
+---
+
+## Phase 8 — Quality and operations
+
+**Goal:** Keep the app healthy after launch.
+
+**Depends on:** all previous phases.
+
+### Tasks
+
+- [ ] Add Vitest for pure logic: schemas, currency formatting, cart totals, order state transitions.
+- [ ] Add React Testing Library tests for critical forms and components.
+- [ ] Add Playwright E2E tests: browse → product → add to cart → checkout; admin login → create/edit/delete product; admin order update.
+- [ ] Run lint, typecheck, tests, and build in CI.
+- [ ] Add Sentry or OpenTelemetry for error and performance monitoring.
+- [ ] Add structured server logging with request/action context; never log secrets or full PII.
+- [ ] Add Dependabot or Renovate for dependency updates.
+- [ ] Add a database backup/restore runbook and document the migration strategy for production.
+- [ ] Add a health check route.
+- [ ] Document preview/production environment setup in the README.
+- [ ] Run a final `pnpm audit` and record the result.
+
+### Acceptance criteria
+
+- CI blocks merges when lint, types, tests, or build fail.
+- Critical flows are covered by E2E tests.
+- Errors in production are visible in a monitoring tool.
+- Backup and migration procedures are documented and tested.
+- No high/critical vulnerabilities remain.
+
+---
+
+## Phase status
+
+| Phase                      | Status      | Started    | Completed  | Notes                                                      |
+| -------------------------- | ----------- | ---------- | ---------- | ---------------------------------------------------------- |
+| 0 — Guardrails             | Done        | 2026-12-06 | 2026-12-06 | CI added; first green run pending on PR                    |
+| 1a — Better Auth           | Done        | 2026-12-06 | 2026-12-06 | Verified in the browser; also fixed Base UI dropdown crash |
+| 1 — Security & correctness | Not started |            |            |                                                            |
+| 2 — Data model             | Not started |            |            |                                                            |
+| 3 — Commerce core          | Not started |            |            |                                                            |
+| 4 — Storefront UX          | Not started |            |            |                                                            |
+| 5 — Admin UX               | Not started |            |            |                                                            |
+| 6 — Performance & caching  | Not started |            |            |                                                            |
+| 7 — SEO & accessibility    | Not started |            |            |                                                            |
+| 8 — Quality & operations   | Not started |            |            |                                                            |
+
+---
+
+## Open decisions
+
+1. **Commerce scope:** real payments (Stripe test mode) or a mock/demo order flow?
+2. **Admin access:** Kinde roles/permissions or a hardened `ADMIN_USER_DASHBOARD` email list? **Decided 2026-12-06:** drop Kinde, self-host Better Auth, role column in our DB (Phase 1a).
+3. **Schema scope:** are product variants, inventory, and order line items in scope? They are required for Phases 2–3.
+4. **Currency:** USD only, or configurable currency/locale?
+5. **Caching:** adopt Next 16 `cacheComponents`, or stay with `revalidatePath` and targeted ISR?
+6. **Dark mode:** implement a toggle or remove the unused dark tokens?
+7. **Reviews:** build real reviews in this plan, or remove the rating UI for now?
+
+---
+
+## Progress log
+
+| Date       | Phase | Work                                                                                                                                                                          | Result                                                                                                                                                                                                                                                                                                       |
+| ---------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-10-25 | Audit | Initial static review, lint, typecheck, audit                                                                                                                                 | 3 lint warnings, 1 high advisory, no tests/CI                                                                                                                                                                                                                                                                |
+| 2026-12-06 | 0     | Re-audit, dependency patches, hygiene, env validation, CI, Prettier                                                                                                           | Audit had grown to 13 advisories (1 critical: cross-spawn; high: effect; moderate: next 16.4.4). Patched via next 16.4.5 + pnpm overrides; `pnpm audit --prod` clean, 2 moderate dev-only (minimatch). lint/typecheck/format/build pass                                                                      |
+| 2026-12-06 | 1a    | Replaced Kinde with Better Auth; migration applied to Neon (baselined `0_init`, dropped Kinde test users); fixed dropdown `MenuGroupContext` crash from the Base UI migration | Build passes. Browser-tested: proxy redirect, sign-up validation, unverified sign-in blocked, email verification, customer denied `/dashboard`, `role` not settable via API, `admin:promote`, sign-out, forgot/reset password, `next` redirect, `//` open-redirect blocked, sign-in rate limit (429 after 5) |

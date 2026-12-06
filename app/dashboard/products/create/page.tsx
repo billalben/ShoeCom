@@ -1,7 +1,7 @@
 "use client";
 
 import { createProduct } from "@/app/actions";
-import { UploadDropzone } from "@/lib/uplaodthing";
+import { UploadDropzone } from "@/lib/uploadthing";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -196,7 +196,7 @@ export default function ProductCreateRoute() {
                       <button
                         onClick={() => handleDelete(index)}
                         type="button"
-                        className="absolute -right-3 -top-3 rounded-lg bg-red-500 p-2 text-white"
+                        className="absolute -top-3 -right-3 rounded-lg bg-red-500 p-2 text-white"
                       >
                         <XIcon className="h-3 w-3" />
                       </button>

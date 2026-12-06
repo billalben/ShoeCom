@@ -22,11 +22,11 @@ async function getData() {
       createdAt: true,
       status: true,
       id: true,
-      User: {
+      user: {
         select: {
-          firstName: true,
+          name: true,
           email: true,
-          profileImage: true,
+          image: true,
         },
       },
     },
@@ -61,9 +61,11 @@ export default async function OrdersPage() {
             {data.map((item) => (
               <TableRow key={item.id}>
                 <TableCell>
-                  <p className="font-medium">{item.User?.firstName}</p>
+                  <p className="font-medium">
+                    {item.user?.name ?? "Unknown customer"}
+                  </p>
                   <p className="hidden text-sm text-muted-foreground md:flex">
-                    {item.User?.email}
+                    {item.user?.email}
                   </p>
                 </TableCell>
                 <TableCell>Order</TableCell>

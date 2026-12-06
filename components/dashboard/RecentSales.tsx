@@ -7,10 +7,10 @@ async function getData() {
     select: {
       amount: true,
       id: true,
-      User: {
+      user: {
         select: {
-          firstName: true,
-          profileImage: true,
+          name: true,
+          image: true,
           email: true,
         },
       },
@@ -36,15 +36,20 @@ export async function RecentSales() {
         {data.map((item) => (
           <div className="flex items-center gap-4" key={item.id}>
             <Avatar className="hidden h-9 w-9 sm:flex">
-              <AvatarImage src={item.User?.profileImage} alt="Avatar Image" />
+              <AvatarImage
+                src={item.user?.image ?? undefined}
+                alt="Avatar Image"
+              />
               <AvatarFallback>
-                {item.User?.firstName.slice(0, 3)}
+                {(item.user?.name ?? "?").slice(0, 2)}
               </AvatarFallback>
             </Avatar>
             <div className="space-y-1">
-              <p className="text-sm font-medium">{item.User?.firstName}</p>
+              <p className="text-sm font-medium">
+                {item.user?.name ?? "Unknown customer"}
+              </p>
               <p className="text-sm text-muted-foreground">
-                {item.User?.email}
+                {item.user?.email}
               </p>
             </div>
             <p className="ml-auto font-medium">

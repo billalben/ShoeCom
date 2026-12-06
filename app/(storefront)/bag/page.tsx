@@ -3,18 +3,13 @@ import { CheckoutButton, DeleteItem } from "@/components/SubmitButtons";
 import { Cart } from "@/lib/types";
 import { redis } from "@/lib/redis";
 import { buttonVariants } from "@/components/ui/button";
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { requireUser } from "@/lib/session";
 import { ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { redirect } from "next/navigation";
-
 export default async function BagRoute() {
-  const { getUser } = getKindeServerSession();
-  const user = await getUser();
-
-  if (!user) redirect("/");
+  const user = await requireUser("/bag");
 
   const cart: Cart | null = await redis.get(`cart-${user.id}`);
 
@@ -24,7 +19,7 @@ export default async function BagRoute() {
   return (
     <div className="min-h-[calc(100vh-160px)] sm:container">
       {!cart || !cart.items || cart.items.length === 0 ? (
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
           <div className="mx-auto grid h-20 w-20 place-content-center rounded-full bg-primary/10">
             <ShoppingBag className="h-10 w-10 text-primary" />
           </div>
@@ -32,7 +27,7 @@ export default async function BagRoute() {
           <h2 className="mt-6 text-xl font-semibold">
             You don&apos;t have any products in your Bag
           </h2>
-          <p className="mx-auto mb-8 mt-2 max-w-sm text-center text-sm leading-6 text-muted-foreground">
+          <p className="mx-auto mt-2 mb-8 max-w-sm text-center text-sm leading-6 text-muted-foreground">
             You currently don&apos;t have any products in your shopping bag.
             Please add some so that you can see them right here.
           </p>

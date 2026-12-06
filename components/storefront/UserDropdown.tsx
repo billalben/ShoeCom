@@ -3,12 +3,13 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import { SignOutButton } from "@/components/auth/AuthForms";
 
 interface iAppProps {
   email: string;
@@ -30,12 +31,18 @@ export function UserDropdown({ email, name, userImage }: iAppProps) {
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end">
-        <DropdownMenuLabel className="flex flex-col space-y-1">
-          <p className="text-sm font-medium leading-none">{name}</p>
-          <p className="text-xs leading-none text-muted-foreground">{email}</p>
-        </DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex flex-col space-y-1">
+            <p className="text-sm leading-none font-medium">{name}</p>
+            <p className="text-xs leading-none text-muted-foreground">
+              {email}
+            </p>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<LogoutLink>Log out</LogoutLink>} />
+        <DropdownMenuItem
+          render={<SignOutButton className="w-full text-left" />}
+        />
       </DropdownMenuContent>
     </DropdownMenu>
   );

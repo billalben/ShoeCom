@@ -12,6 +12,7 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 ## Features
 
 ### For shoppers
+
 - Home page with hero banner, category shortcuts, and featured products
 - Product catalog filtered by category (`all`, `men`, `women`, `kids`)
 - Product detail pages with an image gallery and description
@@ -19,6 +20,7 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 - Account sign-in/sign-up with a hosted login page
 
 ### For the store owner
+
 - Dashboard overview with revenue, sales, product, and user counts
 - 7-day revenue chart and recent sales list
 - Full product management: create, edit, delete, set price/category/status, mark as featured
@@ -27,17 +29,18 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 
 ## Tech stack
 
-| Technology | Role |
-| --- | --- |
-| [Next.js 16](https://nextjs.org/) (App Router, webpack) | Web framework: pages, server components, server actions, API routes |
-| React 19 + TypeScript 5.9 | UI and type-safe code |
-| [Prisma 7](https://www.prisma.io/) + PostgreSQL | Database ORM (driver adapter, generated client in `lib/generated/prisma`) |
-| [Upstash Redis](https://upstash.com/) | Fast serverless cache used to store each user's shopping bag |
-| [Kinde](https://kinde.com/) | Authentication (login, sign-up, user sessions) |
-| [UploadThing](https://uploadthing.com/) | Image uploads for products and banners |
+| Technology                                                                       | Role                                                                                           |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [Next.js 16](https://nextjs.org/) (App Router, webpack)                          | Web framework: pages, server components, server actions, API routes                            |
+| React 19 + TypeScript 5.9                                                        | UI and type-safe code                                                                          |
+| [Prisma 7](https://www.prisma.io/) + PostgreSQL                                  | Database ORM (driver adapter, generated client in `lib/generated/prisma`)                      |
+| [Upstash Redis](https://upstash.com/)                                            | Fast serverless cache used to store each user's shopping bag                                   |
+| [Better Auth](https://www.better-auth.com/)                                      | Self-hosted authentication: email + password, email verification, password reset, sessions     |
+| [Resend](https://resend.com/)                                                    | Transactional email (verification and password-reset links) in production                      |
+| [UploadThing](https://uploadthing.com/)                                          | Image uploads for products and banners                                                         |
 | [Tailwind CSS 4](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/) | Styling (CSS-first config in `app/globals.css`) and UI components (Base UI, `base-nova` style) |
-| [Zod](https://zod.dev/) + [Conform](https://conform.guide/) | Form validation for product and banner forms |
-| [Recharts](https://recharts.org/) | Dashboard revenue chart |
+| [Zod](https://zod.dev/) + [Conform](https://conform.guide/)                      | Form validation for product and banner forms                                                   |
+| [Recharts](https://recharts.org/)                                                | Dashboard revenue chart                                                                        |
 
 ## Architecture
 
@@ -49,21 +52,28 @@ app/                       # Routes only
 │   ├── page.tsx
 │   ├── products/[name]/   # Catalog filtered by category
 │   ├── product/[id]/      # Product detail page
-│   └── bag/               # Shopping bag
-├── dashboard/             # Admin area (protected by admin email)
+│   ├── bag/               # Shopping bag
+│   └── (auth)/            # sign-in, sign-up, forgot/reset password, verify-email
+├── dashboard/             # Admin area (users with role = admin)
 │   ├── page.tsx           # Stats, revenue chart, recent sales
 │   ├── products/          # Product create/edit/delete
 │   ├── banner/            # Banner create/delete
 │   └── orders/
-├── api/                   # Route handlers (Kinde auth, UploadThing)
+├── api/                   # Route handlers (Better Auth, UploadThing)
 └── actions.ts             # Server actions (mutations, cart logic)
 
 components/                # Reusable UI
 ├── ui/                    # shadcn/ui primitives
+├── auth/                  # Auth forms and sign-out button
 ├── storefront/            # Navbar, Hero, ProductCard, ...
 └── dashboard/             # Chart, DashboardNavigation, EditForm, ...
 
 lib/                       # Server + shared helpers
+├── auth.ts                # Better Auth server config
+├── auth-client.ts         # Better Auth React client
+├── session.ts             # getCurrentUser / requireUser / requireAdmin
+├── email.ts               # Resend (console in dev) + email templates
+├── env.ts                 # Zod-validated server environment
 ├── db.ts                  # Prisma client
 ├── redis.ts               # Upstash client (cart storage)
 ├── schemas.ts             # Zod schemas
@@ -76,14 +86,16 @@ lib/                       # Server + shared helpers
 
 - **Pages are React Server Components** that query the database directly with Prisma, so most data is fetched and rendered on the server for speed and simplicity.
 - **Mutations** (create/edit/delete products and banners, add/remove cart items) are handled by Server Actions in `app/actions.ts`, which validate input with Zod before writing to the database.
-- **Admin access control** is enforced in the dashboard layout and in every server action: if the signed-in user's email doesn't match the `ADMIN_USER_DASHBOARD` env variable, they're redirected home.
+- **Authentication** is self-hosted with Better Auth: users, sessions and accounts live in Postgres, and `app/api/auth/[...all]` serves the auth endpoints. `proxy.ts` gives signed-out visitors a fast redirect to `/sign-in` for `/dashboard` and `/bag`; the real check happens on the server via `lib/session.ts`.
+- **Admin access control** is role-based. `requireAdmin()` runs in the dashboard layout, in every admin server action and in the upload routes, and denies access unless `user.role` is `admin`. Grant it with `pnpm admin:promote <email>`.
 - **The shopping bag** is stored per-user in Upstash Redis under the key `cart-<userId>`, keeping carts fast and separate from the main database.
 
 ### Data model
 
-The Prisma schema defines four models:
+The Prisma schema defines these models:
 
-- **User** — shopper accounts synced from Kinde on first login
+- **User** — accounts (name, unique email, `emailVerified`, `role`: `customer`/`admin`)
+- **Session / Account / Verification / RateLimit** — Better Auth tables (password hashes live in `Account`)
 - **Product** — name, description, price (in cents), images, category (`men`/`women`/`kids`), status (`draft`/`published`/`archived`), and a `isFeatured` flag
 - **Banner** — homepage banner title + image
 - **Order** — amount (in cents), status, and an optional link to a user
@@ -94,7 +106,7 @@ The Prisma schema defines four models:
 
 - Node.js 24+ and [pnpm](https://pnpm.io/) 12 (the exact version is pinned in `package.json` via `packageManager`, so `corepack enable` is enough)
 - A PostgreSQL database (local or hosted)
-- Accounts/keys for: [Kinde](https://kinde.com/), [Upstash Redis](https://upstash.com/), and [UploadThing](https://uploadthing.com/)
+- Accounts/keys for [Upstash Redis](https://upstash.com/) and [UploadThing](https://uploadthing.com/), plus [Resend](https://resend.com/) for production email
 
 ### Setup
 
@@ -122,43 +134,49 @@ The Prisma schema defines four models:
    pnpm dev
    ```
 
-5. Open [http://localhost:3000](http://localhost:3000).
+5. Open [http://localhost:3000](http://localhost:3000), create an account, and click the verification link printed in the dev-server terminal.
+
+6. Make yourself an admin:
+
+   ```bash
+   pnpm admin:promote you@example.com
+   ```
 
 ### Environment variables
 
-| Variable | Purpose |
-| --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string for Prisma |
-| `KINDE_CLIENT_ID` | Kinde application client ID |
-| `KINDE_CLIENT_SECRET` | Kinde application client secret |
-| `KINDE_ISSUER_URL` | Kinde issuer/tenant URL |
-| `KINDE_SITE_URL` | Public site URL used by Kinde |
-| `KINDE_POST_LOGIN_REDIRECT_URL` | Where users land after login |
-| `KINDE_POST_LOGOUT_REDIRECT_URL` | Where users land after logout |
-| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST endpoint (cart storage) |
-| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token |
-| `UPLOADTHING_TOKEN` | UploadThing V7 API token (image uploads) |
-| `ADMIN_USER_DASHBOARD` | Email of the user allowed to access the admin dashboard |
+| Variable                   | Purpose                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------- |
+| `DATABASE_URL`             | PostgreSQL connection string for Prisma                                                   |
+| `UPSTASH_REDIS_REST_URL`   | Upstash Redis REST endpoint (cart storage)                                                |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token                                                                  |
+| `BETTER_AUTH_SECRET`       | Signing secret, at least 32 chars (`openssl rand -base64 32`)                             |
+| `BETTER_AUTH_URL`          | Public base URL of the app, e.g. `http://localhost:3000`                                  |
+| `UPLOADTHING_TOKEN`        | UploadThing V7 API token (image uploads)                                                  |
+| `RESEND_API_KEY`           | Resend API key. Needed for real email; in development, links print to the console instead |
+| `EMAIL_FROM`               | Sender, e.g. `ShoeCom <noreply@yourdomain.com>`. Needed with `RESEND_API_KEY`             |
+
+All server variables are validated at startup by `lib/env.ts`.
 
 ## Scripts
 
-| Command | Description |
-| --- | --- |
-| `pnpm dev` | Start the development server |
-| `pnpm build` | Build the app for production |
-| `pnpm start` | Run the production build |
-| `pnpm lint` | Run ESLint |
-| `pnpm typecheck` | Type-check the project with `tsc --noEmit` |
-| `pnpm db:migrate` | Create/apply migrations in development (`prisma migrate dev`) |
-| `pnpm db:seed` | Run the seed script defined in `prisma.config.ts` |
-| `pnpm db:generate` | Regenerate the Prisma client into `lib/generated/prisma` |
-| `pnpm db:studio` | Browse/edit the database visually |
+| Command                                 | Description                                                   |
+| --------------------------------------- | ------------------------------------------------------------- |
+| `pnpm dev`                              | Start the development server                                  |
+| `pnpm build`                            | Build the app for production                                  |
+| `pnpm start`                            | Run the production build                                      |
+| `pnpm lint`                             | Run ESLint                                                    |
+| `pnpm typecheck`                        | Type-check the project with `tsc --noEmit`                    |
+| `pnpm db:migrate`                       | Create/apply migrations in development (`prisma migrate dev`) |
+| `pnpm db:seed`                          | Run the seed script defined in `prisma.config.ts`             |
+| `pnpm db:generate`                      | Regenerate the Prisma client into `lib/generated/prisma`      |
+| `pnpm db:studio`                        | Browse/edit the database visually                             |
+| `pnpm admin:promote <email> [--revoke]` | Grant or revoke the admin role                                |
 
 > The repo is pinned to pnpm 12.4.1 (see `packageManager` in `package.json`). Use `pnpm install --frozen-lockfile` in CI and deployments so the committed `pnpm-lock.yaml` is authoritative.
 
 ## Deployment
 
-The app is built to deploy easily on [Vercel](https://vercel.com/). Connect your repo, set the environment variables above, and Vercel will run the build automatically — it detects pnpm from `pnpm-lock.yaml` and the `packageManager` field, so no install-command override is needed. Remember to point your PostgreSQL, Kinde, Upstash, and UploadThing services to production credentials.
+The app is built to deploy easily on [Vercel](https://vercel.com/). Connect your repo, set the environment variables above, and Vercel will run the build automatically — it detects pnpm from `pnpm-lock.yaml` and the `packageManager` field, so no install-command override is needed. Remember to point your PostgreSQL, Upstash, UploadThing and Resend services to production credentials, set `BETTER_AUTH_URL` to the production URL, and generate a fresh `BETTER_AUTH_SECRET`.
 
 ## Notes
 

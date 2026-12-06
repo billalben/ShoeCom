@@ -10,6 +10,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -23,7 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { MoreHorizontal, PlusCircle, User2 } from "lucide-react";
+import { MoreHorizontal, PlusCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -72,7 +73,7 @@ export default async function BannerRoute() {
                 <TableRow key={item.id}>
                   <TableCell>
                     <Image
-                      alt="Product Image"
+                      alt="Banner Image"
                       src={item.imageString}
                       width={64}
                       height={64}
@@ -88,11 +89,15 @@ export default async function BannerRoute() {
                         <MoreHorizontal className="h-4 w-4" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuGroup>
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        </DropdownMenuGroup>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
                           render={
-                            <Link href={`/dashboard/banner/${item.id}/delete`} />
+                            <Link
+                              href={`/dashboard/banner/${item.id}/delete`}
+                            />
                           }
                         >
                           Delete

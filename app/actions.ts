@@ -1,6 +1,5 @@
 "use server";
 
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { redirect } from "next/navigation";
 import { parseWithZod } from "@conform-to/zod/v4";
 import type { SubmissionResult } from "@conform-to/react";
@@ -10,6 +9,7 @@ import prisma from "@/lib/db";
 import { revalidatePath } from "next/cache";
 import { Cart } from "@/lib/types";
 import { redis } from "@/lib/redis";
+import { requireAdmin, requireUser } from "@/lib/session";
 
 type ActionState = SubmissionResult | undefined;
 
@@ -24,12 +24,7 @@ export async function createProduct(
   _prevState: ActionState,
   formData: FormData,
 ) {
-  const { getUser } = getKindeServerSession();
-  const user = await getUser();
-
-  if (!user || user.email !== process.env.ADMIN_USER_DASHBOARD) {
-    redirect("/");
-  }
+  await requireAdmin();
 
   const submission = parseWithZod(formData, {
     schema: productSchema,
@@ -57,16 +52,8 @@ export async function createProduct(
   redirect("/dashboard/products");
 }
 
-export async function editProduct(
-  _prevState: ActionState,
-  formData: FormData,
-) {
-  const { getUser } = getKindeServerSession();
-  const user = await getUser();
-
-  if (!user || user.email !== process.env.ADMIN_USER_DASHBOARD) {
-    redirect("/");
-  }
+export async function editProduct(_prevState: ActionState, formData: FormData) {
+  await requireAdmin();
 
   const submission = parseWithZod(formData, {
     schema: productSchema,
@@ -100,12 +87,7 @@ export async function editProduct(
 }
 
 export async function deleteProduct(formData: FormData) {
-  const { getUser } = getKindeServerSession();
-  const user = await getUser();
-
-  if (!user || user.email !== process.env.ADMIN_USER_DASHBOARD) {
-    redirect("/");
-  }
+  await requireAdmin();
 
   const productId = idSchema.parse(formData.get("productId"));
 
@@ -125,12 +107,7 @@ export async function createBanner(
   _prevState: ActionState,
   formData: FormData,
 ) {
-  const { getUser } = getKindeServerSession();
-  const user = await getUser();
-
-  if (!user || user.email !== process.env.ADMIN_USER_DASHBOARD) {
-    redirect("/");
-  }
+  await requireAdmin();
 
   const submission = parseWithZod(formData, {
     schema: bannerSchema,
@@ -154,12 +131,7 @@ export async function createBanner(
 }
 
 export async function deleteBanner(formData: FormData) {
-  const { getUser } = getKindeServerSession();
-  const user = await getUser();
-
-  if (!user || user.email !== process.env.ADMIN_USER_DASHBOARD) {
-    redirect("/");
-  }
+  await requireAdmin();
 
   const bannerId = idSchema.parse(formData.get("bannerId"));
 
@@ -176,12 +148,8 @@ export async function deleteBanner(formData: FormData) {
 }
 
 export async function addItem(productId: string) {
-  const { getUser } = getKindeServerSession();
-  const user = await getUser();
-
-  if (!user) redirect("/");
-
   const id = idSchema.parse(productId);
+  const user = await requireUser(`/product/${id}`);
 
   let cart: Cart | null = await redis.get(`cart-${user.id}`);
 
@@ -236,10 +204,7 @@ export async function addItem(productId: string) {
 }
 
 export async function deleteItem(formData: FormData) {
-  const { getUser } = getKindeServerSession();
-  const user = await getUser();
-
-  if (!user) redirect("/");
+  const user = await requireUser("/bag");
 
   const productId = idSchema.parse(formData.get("productId"));
 

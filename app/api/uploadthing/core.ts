@@ -1,4 +1,4 @@
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { getAdminUser } from "@/lib/session";
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError } from "uploadthing/server";
 
@@ -10,13 +10,9 @@ export const ourFileRouter = {
   imageUploader: f({ image: { maxFileSize: "4MB", maxFileCount: 10 } })
     // Set permissions and file types for this FileRoute
     .middleware(async () => {
-      const { getUser } = getKindeServerSession();
-      const user = await getUser();
-
-      // If you throw, the user will not be able to upload
-      if (!user || user.email !== process.env.ADMIN_USER_DASHBOARD) {
-        throw new UploadThingError("Unauthorized");
-      }
+      // Only admins may upload; throwing rejects the upload.
+      const user = await getAdminUser();
+      if (!user) throw new UploadThingError("Unauthorized");
 
       // Whatever is returned here is accessible in onUploadComplete as `metadata`
       return { userId: user.id };
@@ -34,13 +30,9 @@ export const ourFileRouter = {
   bannerImageRoute: f({ image: { maxFileSize: "4MB", maxFileCount: 1 } })
     // Set permissions and file types for this FileRoute
     .middleware(async () => {
-      const { getUser } = getKindeServerSession();
-      const user = await getUser();
-
-      // If you throw, the user will not be able to upload
-      if (!user || user.email !== process.env.ADMIN_USER_DASHBOARD) {
-        throw new UploadThingError("Unauthorized");
-      }
+      // Only admins may upload; throwing rejects the upload.
+      const user = await getAdminUser();
+      if (!user) throw new UploadThingError("Unauthorized");
 
       // Whatever is returned here is accessible in onUploadComplete as `metadata`
       return { userId: user.id };

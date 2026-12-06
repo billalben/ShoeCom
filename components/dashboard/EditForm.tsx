@@ -24,7 +24,7 @@ import Link from "next/link";
 import { SubmitButton } from "../SubmitButtons";
 import { Switch } from "@/components/ui/switch";
 import Image from "next/image";
-import { UploadDropzone } from "@/lib/uplaodthing";
+import { UploadDropzone } from "@/lib/uploadthing";
 import { useState } from "react";
 import { useActionState } from "react";
 import { editProduct } from "@/app/actions";
@@ -213,7 +213,7 @@ export function EditForm({ data }: iAppProps) {
                       <button
                         onClick={() => handleDelete(index)}
                         type="button"
-                        className="absolute -right-3 -top-3 rounded-lg bg-red-500 p-2 text-white"
+                        className="absolute -top-3 -right-3 rounded-lg bg-red-500 p-2 text-white"
                       >
                         <XIcon className="h-3 w-3" />
                       </button>

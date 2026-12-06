@@ -22,13 +22,13 @@ export default function ProductLoadingRoute() {
           <Skeleton className="h-5 w-5 rounded-full" />
         </div>
         <div className="flex-1 space-y-1 pt-8">
-          <Skeleton className="w-4/4 h-4" />
+          <Skeleton className="h-4 w-4/4" />
           <Skeleton className="h-4 w-3/4" />
           <Skeleton className="h-4 w-2/4" />
           <Skeleton className="h-4 w-1/4" />
-          <Skeleton className="w-4/4 h-4" />
+          <Skeleton className="h-4 w-4/4" />
           <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="w-4/4 h-4" />
+          <Skeleton className="h-4 w-4/4" />
         </div>
         <Skeleton className="h-12 w-full" />
       </div>

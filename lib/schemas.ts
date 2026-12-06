@@ -5,7 +5,8 @@ import { z } from "zod";
  * FormData. Conform drops empty fields, so `undefined` is normalised to `"[]"`.
  */
 const imageUrls = z.preprocess(
-  (value) => (value === undefined || value === null || value === "" ? "[]" : value),
+  (value) =>
+    value === undefined || value === null || value === "" ? "[]" : value,
   z.string().transform((value, ctx) => {
     let parsed: unknown;
 
@@ -59,7 +60,5 @@ export const productSchema = z.object({
 
 export const bannerSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters long"),
-  imageString: z
-    .string("An image is required")
-    .min(1, "An image is required"),
+  imageString: z.string("An image is required").min(1, "An image is required"),
 });

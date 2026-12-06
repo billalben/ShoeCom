@@ -1,6 +1,5 @@
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
-import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
-import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/session";
+import { SignOutButton } from "@/components/auth/AuthForms";
 import { DashboardNavigation } from "@/components/dashboard/DashboardNavigation";
 import {
   Sheet,
@@ -13,6 +12,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -26,12 +26,7 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { getUser } = getKindeServerSession();
-  const user = await getUser();
-
-  if (!user || user.email !== process.env.ADMIN_USER_DASHBOARD) {
-    return redirect("/");
-  }
+  await requireAdmin();
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col px-4 sm:px-6 lg:px-8">
@@ -66,15 +61,23 @@ export default async function DashboardLayout({
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <Button variant="secondary" size="icon" className="rounded-full" />
+              <Button
+                variant="secondary"
+                size="icon"
+                className="rounded-full"
+              />
             }
           >
             <CircleUser className="h-5 w-5" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>My Account</DropdownMenuLabel>
+            </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem render={<LogoutLink>Logout</LogoutLink>} />
+            <DropdownMenuItem
+              render={<SignOutButton className="w-full text-left" />}
+            />
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
