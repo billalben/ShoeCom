@@ -16,7 +16,8 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 - Home page with hero banner, category shortcuts, and featured products
 - Product catalog filtered by category (`all`, `men`, `women`, `kids`)
 - Product detail pages with an image gallery and description
-- Shopping bag (cart) that remembers items for signed-in users
+- Size picker with live stock, and a shopping bag with quantity controls
+- Checkout with contact and shipping details, a clearly labelled demo payment, and an order confirmation page
 - Account sign-in/sign-up with a hosted login page
 
 ### For the store owner
@@ -88,7 +89,9 @@ lib/                       # Server + shared helpers
 - **Mutations** (create/edit/delete products and banners, add/remove cart items) are handled by Server Actions in `app/actions.ts`, which validate input with Zod before writing to the database.
 - **Authentication** is self-hosted with Better Auth: users, sessions and accounts live in Postgres, and `app/api/auth/[...all]` serves the auth endpoints. `proxy.ts` gives signed-out visitors a fast redirect to `/sign-in` for `/dashboard` and `/bag`; the real check happens on the server via `lib/session.ts`.
 - **Admin access control** is role-based. `requireAdmin()` runs in the dashboard layout, in every admin server action and in the upload routes, and denies access unless `user.role` is `admin`. Grant it with `pnpm admin:promote <email>`.
-- **The shopping bag** is stored per-user in Upstash Redis under the key `cart-<userId>`, keeping carts fast and separate from the main database.
+- **The shopping bag** lives in Upstash Redis as two hashes per user (`cart:<userId>:qty` and `cart:<userId>:price`, keyed by size/variant). Every write runs one Lua script, so updates are atomic; bags expire after 30 idle days. Prices are always read from Postgres; the stored price only flags changes to the shopper (`lib/cart.ts`).
+- **Checkout** (`app/checkout-actions.ts`) rechecks the bag, then in one transaction decrements stock with conditional updates (so concurrent orders can't oversell) and creates the order and its line items. Each checkout page view carries an idempotency key, so a double submit returns the same order. Payment is a mock: orders are created as paid. Totals come from `lib/pricing.ts` (flat $9.99 shipping, free from $150, no tax).
+- **Orders** can be moved pending → paid → fulfilled, or cancelled, from the dashboard; cancelling returns the items to stock.
 
 ### Data model
 
