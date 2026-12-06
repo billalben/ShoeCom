@@ -62,8 +62,8 @@ Checks run during the initial audit:
 - [ ] **Upload hygiene.** Submitted image URLs are not allowlisted, uploaded files are not deleted when a product/banner is deleted, and `app/api/uploadthing/core.ts` still logs to `console`.
 - [ ] **Cart integrity.** `app/actions.ts` uses Redis read-modify-write (lost updates under concurrency), has no TTL, no quantity update, no stock check, and no rate limit. `Navbar` calls Redis with `cart-undefined` for signed-out visitors.
 - [ ] **No security headers.** No CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, or `Permissions-Policy`. `poweredByHeader` is on.
-- [ ] **No environment validation.** `DATABASE_URL!` and Redis env vars are assumed present; missing values fail at runtime rather than build time.
-- [ ] **Known dependency vulnerability.** `effect <3.20.0` (high) through `uploadthing`. Upgrade or pin a patched version.
+- [x] **No environment validation.** `DATABASE_URL!` and Redis env vars are assumed present; missing values fail at runtime rather than build time.
+- [x] **Known dependency vulnerability.** `effect <3.20.0` (high) through `uploadthing`. Upgrade or pin a patched version.
 - [ ] **Bag empty state is mispositioned.** `app/(storefront)/bag/page.tsx:27` uses absolute positioning without a positioned ancestor and can overlap the navbar.
 - [ ] **Data model incomplete for commerce.** No product slug, SKU, sizes/colors, inventory, currency, `updatedAt`, order line items, address, or payment reference.
 - [ ] **No DB indexes** for the common filters: product status/category/featured/createdAt and order user/createdAt.
@@ -76,14 +76,14 @@ Checks run during the initial audit:
 - [ ] **Form value reset after server validation.** `EditForm.tsx` uses `defaultValue={data.*}` instead of `fields.*.initialValue`; keyed fields can reset to stale DB values after a failed submit.
 - [ ] **Missing error/404 pages.** No `error.tsx`, `not-found.tsx`, or `global-error.tsx`.
 - [ ] **No tests or CI.** No unit, integration, or E2E tests and no GitHub Actions workflow.
-- [ ] **No `format` scripts** despite Prettier being installed.
-- [ ] **TypeScript 2017 target and `allowJs: true`** are unnecessary for this codebase.
-- [ ] **Typo in filename** `lib/uplaodthing.ts` should be `lib/uploadthing.ts`.
-- [ ] **Unused dependency** `cn` (the package, not the local `cn()` helper).
-- [ ] **Copy and layout bugs:** delete-banner page says “Delete Product”; `md:gp-8` typo in `app/dashboard/page.tsx`; banner table image alt says “Product Image”.
+- [x] **No `format` scripts** despite Prettier being installed.
+- [x] **TypeScript 2017 target and `allowJs: true`** are unnecessary for this codebase.
+- [x] **Typo in filename** `lib/uplaodthing.ts` should be `lib/uploadthing.ts`.
+- [x] **Unused dependency** `cn` (the package, not the local `cn()` helper).
+- [x] **Copy and layout bugs:** delete-banner page says “Delete Product”; `md:gp-8` typo in `app/dashboard/page.tsx`; banner table image alt says “Product Image”.
 - [ ] **Dashboard stats are inefficient and hardcoded.** All orders are loaded to compute sums; “Based on 100 Charges” is static.
 - [ ] **No pagination** for dashboard products, orders, or the catalog.
-- [ ] **`AGENTS.md` and `MIGRATION.md` are untracked.**
+- [x] **`AGENTS.md` and `MIGRATION.md` are untracked.**
 
 ### Low / polish
 
@@ -93,7 +93,7 @@ Checks run during the initial audit:
 - [ ] **Fake rating:** product page always renders 5 stars without rating data.
 - [ ] **Performance:** `images.unoptimized: true`; no `sizes`/`priority`; large local assets; UploadThing SSR plugin and CSS loaded on every route; anonymous Redis round-trip per request.
 - [ ] **Dark mode tokens exist but there is no toggle.**
-- [ ] **Unused assets** `public/vercel.svg` and `public/next.svg`.
+- [x] **Unused assets** `public/vercel.svg` and `public/next.svg`.
 - [ ] **Category grid** omits Kids while the nav includes it.
 - [ ] **Hero has no fallback** when there are zero banners (empty carousel with controls).
 - [ ] **UploadThing dropzone only appears when all images are removed**; cannot append more images to an existing product.
@@ -110,19 +110,19 @@ Checks run during the initial audit:
 
 ### Tasks
 
-- [ ] Fix the 3 lint warnings (`Skeleton` in product page, `User2` in banner page, `UserIcon` in products page).
-- [ ] Add scripts: `format`, `format:check`, `test` (placeholder until Phase 8), `check` (`lint && typecheck`).
-- [ ] Add `.node-version` (or `.nvmrc`) matching `engines.node`.
-- [ ] Update `tsconfig.json`: target `ES2022`, remove `allowJs`.
-- [ ] Rename `lib/uplaodthing.ts` to `lib/uploadthing.ts` and update imports.
-- [ ] Remove the unused `cn` npm dependency.
-- [ ] Remove unused `public/vercel.svg` and `public/next.svg`.
-- [ ] Fix `md:gp-8` in `app/dashboard/page.tsx`, the delete-banner button copy, and banner image alt text.
-- [ ] Add `import "server-only"` to `lib/db.ts` and `lib/redis.ts`.
-- [ ] Add a Zod env module (`lib/env.ts`) validating all server env vars at startup; replace `!` assertions.
-- [ ] Add `.github/workflows/ci.yml`: pnpm install with cache, `lint`, `typecheck`, `format:check`, `build`.
-- [ ] Decide whether to commit `AGENTS.md` and `MIGRATION.md`.
-- [ ] Add `.prettierignore` (generated Prisma client, `.next`, lockfile).
+- [x] Fix the 3 lint warnings (`Skeleton` in product page, `User2` in banner page, `UserIcon` in products page).
+- [x] Add scripts: `format`, `format:check`, `test` (placeholder until Phase 8), `check` (`lint && typecheck`).
+- [x] Add `.node-version` (or `.nvmrc`) matching `engines.node`.
+- [x] Update `tsconfig.json`: target `ES2022`, remove `allowJs`.
+- [x] Rename `lib/uplaodthing.ts` to `lib/uploadthing.ts` and update imports.
+- [x] Remove the unused `cn` npm dependency.
+- [x] Remove unused `public/vercel.svg` and `public/next.svg`.
+- [x] Fix `md:gp-8` in `app/dashboard/page.tsx`, the delete-banner button copy, and banner image alt text.
+- [x] Add `import "server-only"` to `lib/db.ts` and `lib/redis.ts`.
+- [x] Add a Zod env module (`lib/env.ts`) validating all server env vars at startup; replace `!` assertions.
+- [x] Add `.github/workflows/ci.yml`: pnpm install with cache, `lint`, `typecheck`, `format:check`, `build`.
+- [x] Decide whether to commit `AGENTS.md` and `MIGRATION.md` (committed; `AGENTS.md` is Prettier-ignored because `next dev` regenerates it).
+- [x] Add `.prettierignore` (generated Prisma client, `.next`, lockfile).
 
 ### Acceptance criteria
 
@@ -152,7 +152,7 @@ Checks run during the initial audit:
 - [ ] Fix the bag empty-state positioning with flex centering.
 - [ ] Add security headers in `next.config.mjs` or `proxy.ts`: HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame protection; set `poweredByHeader: false`.
 - [ ] Add rate limiting with `@upstash/ratelimit` for cart mutations and admin writes.
-- [ ] Resolve the `effect` advisory (upgrade `uploadthing`, or add a pnpm override to `>=3.20.0`).
+- [x] Resolve the `effect` advisory (upgrade `uploadthing`, or add a pnpm override to `>=3.20.0`).
 - [ ] Handle Prisma `P2025` and Zod parse failures in actions with typed form errors or `notFound()` instead of 500s.
 - [ ] Add `error.tsx`, `global-error.tsx`, and `not-found.tsx` for storefront and dashboard.
 - [ ] Remove `console.log` from UploadThing handlers and replace with a small logger.
@@ -384,17 +384,17 @@ Checks run during the initial audit:
 
 ## Phase status
 
-| Phase                      | Status      | Started | Completed | Notes |
-| -------------------------- | ----------- | ------- | --------- | ----- |
-| 0 — Guardrails             | Not started |         |           |       |
-| 1 — Security & correctness | Not started |         |           |       |
-| 2 — Data model             | Not started |         |           |       |
-| 3 — Commerce core          | Not started |         |           |       |
-| 4 — Storefront UX          | Not started |         |           |       |
-| 5 — Admin UX               | Not started |         |           |       |
-| 6 — Performance & caching  | Not started |         |           |       |
-| 7 — SEO & accessibility    | Not started |         |           |       |
-| 8 — Quality & operations   | Not started |         |           |       |
+| Phase                      | Status      | Started    | Completed  | Notes                                   |
+| -------------------------- | ----------- | ---------- | ---------- | --------------------------------------- |
+| 0 — Guardrails             | Done        | 2026-12-06 | 2026-12-06 | CI added; first green run pending on PR |
+| 1 — Security & correctness | Not started |            |            |                                         |
+| 2 — Data model             | Not started |            |            |                                         |
+| 3 — Commerce core          | Not started |            |            |                                         |
+| 4 — Storefront UX          | Not started |            |            |                                         |
+| 5 — Admin UX               | Not started |            |            |                                         |
+| 6 — Performance & caching  | Not started |            |            |                                         |
+| 7 — SEO & accessibility    | Not started |            |            |                                         |
+| 8 — Quality & operations   | Not started |            |            |                                         |
 
 ---
 
@@ -412,6 +412,7 @@ Checks run during the initial audit:
 
 ## Progress log
 
-| Date       | Phase | Work                                          | Result                                        |
-| ---------- | ----- | --------------------------------------------- | --------------------------------------------- |
-| 2026-10-25 | Audit | Initial static review, lint, typecheck, audit | 3 lint warnings, 1 high advisory, no tests/CI |
+| Date       | Phase | Work                                                                | Result                                                                                                                                                                                                                                  |
+| ---------- | ----- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-10-25 | Audit | Initial static review, lint, typecheck, audit                       | 3 lint warnings, 1 high advisory, no tests/CI                                                                                                                                                                                           |
+| 2026-12-06 | 0     | Re-audit, dependency patches, hygiene, env validation, CI, Prettier | Audit had grown to 13 advisories (1 critical: cross-spawn; high: effect; moderate: next 16.4.4). Patched via next 16.4.5 + pnpm overrides; `pnpm audit --prod` clean, 2 moderate dev-only (minimatch). lint/typecheck/format/build pass |
