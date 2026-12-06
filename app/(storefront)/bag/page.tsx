@@ -3,18 +3,13 @@ import { CheckoutButton, DeleteItem } from "@/components/SubmitButtons";
 import { Cart } from "@/lib/types";
 import { redis } from "@/lib/redis";
 import { buttonVariants } from "@/components/ui/button";
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
+import { requireUser } from "@/lib/session";
 import { ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { redirect } from "next/navigation";
-
 export default async function BagRoute() {
-  const { getUser } = getKindeServerSession();
-  const user = await getUser();
-
-  if (!user) redirect("/");
+  const user = await requireUser("/bag");
 
   const cart: Cart | null = await redis.get(`cart-${user.id}`);
 

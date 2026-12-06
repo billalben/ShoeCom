@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LogoutLink } from "@kinde-oss/kinde-auth-nextjs/components";
+import { SignOutButton } from "@/components/auth/AuthForms";
 
 interface iAppProps {
   email: string;
@@ -35,7 +35,9 @@ export function UserDropdown({ email, name, userImage }: iAppProps) {
           <p className="text-xs leading-none text-muted-foreground">{email}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<LogoutLink>Log out</LogoutLink>} />
+        <DropdownMenuItem
+          render={<SignOutButton className="w-full text-left" />}
+        />
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -35,14 +35,11 @@ jobs:
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       UPSTASH_REDIS_REST_URL: https://example.upstash.io
       UPSTASH_REDIS_REST_TOKEN: ci
-      KINDE_CLIENT_ID: ci
-      KINDE_CLIENT_SECRET: ci
-      KINDE_ISSUER_URL: https://example.kinde.com
-      KINDE_SITE_URL: http://localhost:3000
-      KINDE_POST_LOGIN_REDIRECT_URL: http://localhost:3000
-      KINDE_POST_LOGOUT_REDIRECT_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ci-placeholder-not-a-real-secret-0123456789
+      BETTER_AUTH_URL: http://localhost:3000
       UPLOADTHING_TOKEN: ci
-      ADMIN_USER_DASHBOARD: admin@example.com
+      RESEND_API_KEY: ci
+      EMAIL_FROM: ShoeCom <noreply@example.com>
       NEXT_TELEMETRY_DISABLED: "1"
 
     steps:

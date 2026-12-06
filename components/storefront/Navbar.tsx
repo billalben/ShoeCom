@@ -1,21 +1,17 @@
 import Link from "next/link";
 import { NavbarLinks } from "./NavbarLinks";
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { ShoppingBagIcon } from "lucide-react";
 import { UserDropdown } from "./UserDropdown";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  LoginLink,
-  RegisterLink,
-} from "@kinde-oss/kinde-auth-nextjs/components";
 import { Cart } from "@/lib/types";
 import { redis } from "@/lib/redis";
+import { getCurrentUser } from "@/lib/session";
 
 export async function Navbar() {
-  const { getUser } = getKindeServerSession();
-  const user = await getUser();
+  const user = await getCurrentUser();
 
-  const cart: Cart | null = await redis.get(`cart-${user?.id}`);
+  // Signed-out visitors have no cart: skip the Redis round-trip.
+  const cart: Cart | null = user ? await redis.get(`cart-${user.id}`) : null;
 
   const total = cart?.items.reduce((sum, item) => sum + item.quantity, 0) || 0;
 
@@ -41,26 +37,29 @@ export async function Navbar() {
             </Link>
 
             <UserDropdown
-              email={user.email as string}
-              name={user.given_name as string}
+              email={user.email}
+              name={user.name}
               userImage={
-                user.picture ?? `https://avatar.vercel.sh/${user.given_name}`
+                user.image ??
+                `https://avatar.vercel.sh/${encodeURIComponent(user.name)}`
               }
             />
           </>
         ) : (
           <div className="flex flex-1 items-center justify-end gap-2">
-            <LoginLink
+            <Link
+              href="/sign-in"
               className={buttonVariants({ variant: "ghost", size: "sm" })}
             >
               Sign in
-            </LoginLink>
+            </Link>
             <span className="h-6 w-px bg-gray-200"></span>
-            <RegisterLink
+            <Link
+              href="/sign-up"
               className={buttonVariants({ variant: "ghost", size: "sm" })}
             >
               Create Account
-            </RegisterLink>
+            </Link>
           </div>
         )}
       </div>

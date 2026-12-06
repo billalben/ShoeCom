@@ -21,17 +21,18 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "admin:promote": "tsx scripts/make-admin.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
     "@conform-to/react": "^1.21.2",
     "@conform-to/zod": "^1.21.2",
-    "@kinde-oss/kinde-auth-nextjs": "^2.13.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "^7.10.1",
     "@uploadthing/react": "^7.3.3",
     "@upstash/redis": "^1.39.0",
+    "better-auth": "^1.7.29",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dotenv": "^18.0.9",
@@ -42,6 +43,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "recharts": "^3.10.1",
+    "resend": "^6.42.0",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.0",
     "uploadthing": "^7.7.4",
