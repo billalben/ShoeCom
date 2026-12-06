@@ -53,8 +53,8 @@ Checks run during the initial audit:
 - [ ] **Checkout is non-functional.** `CheckoutButton` renders `type="submit"` but is not inside a `<form>` and has no action (`app/(storefront)/bag/page.tsx:79`, `components/SubmitButtons.tsx:72`). There is no order-creation flow, no `OrderItem` model, and no payment step.
 - [ ] **Money units are inconsistent.** The schema/README imply cents (`DashboardStats`, `RecentSales`, `OrdersPage` divide by 100), but `app/(storefront)/product/[id]/page.tsx:48`, `components/storefront/ProductCard.tsx:49`, and `app/(storefront)/bag/page.tsx:61` render raw integers. The admin price placeholder is `$55`, which encourages entering dollars. Standardize on integer cents and format centrally.
 - [ ] **Draft/archived products are public.** `app/(storefront)/product/[id]/page.tsx` queries by ID without a status filter, and `addItem` in `app/actions.ts` does not check status. Direct links can view or add unpublished products.
-- [ ] **Admin guard can fail open.** Authorization is duplicated in 7 places and compares `user.email !== process.env.ADMIN_USER_DASHBOARD`. If the env var is missing and the user object has no email, the check can pass. Centralize a fail-closed `requireAdmin()`.
-- [ ] **Auth creation route is fragile.** `app/api/auth/creation/route.ts` hardcodes localhost and `https://shoe-billal.vercel.app`, mutates on GET, races on concurrent first login, never updates changed profile data, and throws a generic error.
+- [x] **Admin guard can fail open.** Authorization is duplicated in 7 places and compares `user.email !== process.env.ADMIN_USER_DASHBOARD`. If the env var is missing and the user object has no email, the check can pass. Centralize a fail-closed `requireAdmin()`.
+- [x] **Auth creation route is fragile.** `app/api/auth/creation/route.ts` hardcodes localhost and `https://shoe-billal.vercel.app`, mutates on GET, races on concurrent first login, never updates changed profile data, and throws a generic error.
 - [ ] **Mobile storefront navigation is missing.** `NavbarLinks` is `hidden md:flex` and there is no hamburger menu, so mobile users cannot reach category pages.
 
 ### High
@@ -139,22 +139,22 @@ Checks run during the initial audit:
 
 **Depends on:** Phase 0. **Blocks:** the rest of Phase 1 (`requireAdmin()`), Phase 3 (checkout user).
 
-**Decisions:** Better Auth 1.7 (self-hosted library). Email + password with email verification and password reset. Database sessions. Role stored as a server-only `user.additionalFields.role` (`customer` | `admin`, `input: false`), not the admin plugin: we don't need ban or impersonation. Verification and reset emails are sent with Resend in production and logged to the console in development. Auth rate limiting uses Better Auth's built-in limiter with `storage: "database"`. Google/GitHub sign-in is deferred.
+**Decisions:** Better Auth 1.7 (self-hosted library). Email + password with email verification and password reset. Database sessions. Role stored as a server-only `user.additionalFields.role` (`customer` | `admin`, `input: false`), not the admin plugin: we don't need ban or impersonation. Verification and reset emails are sent with Resend when `RESEND_API_KEY`/`EMAIL_FROM` are set; otherwise logged to the console in development and skipped (with an error log) in production, so tokens never reach production logs. Auth rate limiting uses Better Auth's built-in limiter with `storage: "database"`. Google/GitHub sign-in is deferred.
 
 ### Tasks
 
-- [ ] Install `better-auth` (+ `resend`); remove `@kinde-oss/kinde-auth-nextjs`.
-- [ ] Schema: reshape `User` to Better Auth's model (`name`, unique `email`, `emailVerified`, `image`, `updatedAt`, `role`), add `Session`, `Account`, `Verification`, `RateLimit` (generate with `npx auth@latest generate`, then hand-merge). Rename the `Order.User` relation to `user`. One Prisma migration that maps existing columns (`firstName`+`lastName` → `name`, `profileImage` → `image`) and handles legacy Kinde users (see open question).
-- [ ] `lib/auth.ts`: the `betterAuth()` instance (Prisma adapter, email/password, verification, reset, rate-limit rules for sign-in/sign-up/reset, `nextCookies()` last).
-- [ ] `lib/session.ts` (server-only, wrapped in React `cache`): `getCurrentUser()`, `requireUser()`, `requireAdmin()`. Both `require*` helpers fail closed.
-- [ ] `lib/auth-client.ts`: `createAuthClient` from `better-auth/react`.
-- [ ] `lib/email.ts`: `sendEmail()` (Resend, or the console in dev) plus verification and reset templates.
-- [ ] Route handler `app/api/auth/[...all]/route.ts`; delete `app/api/auth/[kindeAuth]` and `app/api/auth/creation`.
-- [ ] Pages under `app/(auth)/`: `sign-in`, `sign-up`, `forgot-password`, `reset-password`, `verify-email` (the "check your inbox" screen). Client forms with Zod validation, accessible labels and errors.
-- [ ] Replace every Kinde call: `app/actions.ts` (admin actions → `requireAdmin()`, cart actions → `requireUser()`), `app/dashboard/layout.tsx`, `app/(storefront)/bag/page.tsx`, `app/api/uploadthing/core.ts`, `components/storefront/Navbar.tsx` (also skip the Redis lookup when signed out), `components/storefront/UserDropdown.tsx` (client `SignOutButton`).
-- [ ] `proxy.ts`: optimistic redirect to `/sign-in?next=…` for `/dashboard` and `/bag` using `getSessionCookie`; the real check stays in layouts/actions.
-- [ ] `scripts/make-admin.ts` + `pnpm admin:promote <email>` to grant the admin role.
-- [ ] Env: drop `KINDE_*` and `ADMIN_USER_DASHBOARD`; add `BETTER_AUTH_SECRET` (≥32 chars), `BETTER_AUTH_URL`, `RESEND_API_KEY` and `EMAIL_FROM` (required in production only). Update `lib/env.ts`, `.env.example`, the CI workflow, and README.
+- [x] Install `better-auth` (+ `resend`); remove `@kinde-oss/kinde-auth-nextjs`.
+- [x] Schema: reshape `User` to Better Auth's model (`name`, unique `email`, `emailVerified`, `image`, `updatedAt`, `role`), add `Session`, `Account`, `Verification`, `RateLimit` (generate with `npx auth@latest generate`, then hand-merge). Rename the `Order.User` relation to `user`. One Prisma migration that maps existing columns (`firstName`+`lastName` → `name`, `profileImage` → `image`) and handles legacy Kinde users (see open question).
+- [x] `lib/auth.ts`: the `betterAuth()` instance (Prisma adapter, email/password, verification, reset, rate-limit rules for sign-in/sign-up/reset, `nextCookies()` last).
+- [x] `lib/session.ts` (server-only, wrapped in React `cache`): `getCurrentUser()`, `requireUser()`, `requireAdmin()`. Both `require*` helpers fail closed.
+- [x] `lib/auth-client.ts`: `createAuthClient` from `better-auth/react`.
+- [x] `lib/email.ts`: `sendEmail()` (Resend, or the console in dev) plus verification and reset templates.
+- [x] Route handler `app/api/auth/[...all]/route.ts`; delete `app/api/auth/[kindeAuth]` and `app/api/auth/creation`.
+- [x] Pages under `app/(auth)/`: `sign-in`, `sign-up`, `forgot-password`, `reset-password`, `verify-email` (the "check your inbox" screen). Client forms with Zod validation, accessible labels and errors.
+- [x] Replace every Kinde call: `app/actions.ts` (admin actions → `requireAdmin()`, cart actions → `requireUser()`), `app/dashboard/layout.tsx`, `app/(storefront)/bag/page.tsx`, `app/api/uploadthing/core.ts`, `components/storefront/Navbar.tsx` (also skip the Redis lookup when signed out), `components/storefront/UserDropdown.tsx` (client `SignOutButton`).
+- [x] `proxy.ts`: optimistic redirect to `/sign-in?next=…` for `/dashboard` and `/bag` using `getSessionCookie`; the real check stays in layouts/actions.
+- [x] `scripts/make-admin.ts` + `pnpm admin:promote <email>` to grant the admin role.
+- [x] Env: drop `KINDE_*` and `ADMIN_USER_DASHBOARD`; add `BETTER_AUTH_SECRET` (≥32 chars), `BETTER_AUTH_URL`, `RESEND_API_KEY` and `EMAIL_FROM` (required in production only). Update `lib/env.ts`, `.env.example`, the CI workflow, and README.
 
 ### Acceptance criteria
 
@@ -335,7 +335,7 @@ Checks run during the initial audit:
 - [ ] Convert large local JPEGs to WebP/AVIF where appropriate.
 - [ ] Lazy-load dashboard-only client code (UploadThing dropzone, Recharts).
 - [ ] Move the UploadThing SSR plugin and CSS out of the root layout if possible.
-- [ ] Skip the Redis cart lookup for signed-out visitors in `Navbar`.
+- [x] Skip the Redis cart lookup for signed-out visitors in `Navbar` (done in Phase 1a).
 - [ ] Add `Suspense` boundaries around dashboard stats, recent sales, hero, and featured products.
 - [ ] Use `select` projections and `aggregate`/`count` instead of loading full rows.
 - [ ] Add pagination at the query level.
@@ -417,18 +417,18 @@ Checks run during the initial audit:
 
 ## Phase status
 
-| Phase                      | Status      | Started    | Completed  | Notes                                   |
-| -------------------------- | ----------- | ---------- | ---------- | --------------------------------------- |
-| 0 — Guardrails             | Done        | 2026-12-06 | 2026-12-06 | CI added; first green run pending on PR |
-| 1a — Better Auth           | Planned     |            |            |                                         |
-| 1 — Security & correctness | Not started |            |            |                                         |
-| 2 — Data model             | Not started |            |            |                                         |
-| 3 — Commerce core          | Not started |            |            |                                         |
-| 4 — Storefront UX          | Not started |            |            |                                         |
-| 5 — Admin UX               | Not started |            |            |                                         |
-| 6 — Performance & caching  | Not started |            |            |                                         |
-| 7 — SEO & accessibility    | Not started |            |            |                                         |
-| 8 — Quality & operations   | Not started |            |            |                                         |
+| Phase                      | Status      | Started    | Completed  | Notes                                                      |
+| -------------------------- | ----------- | ---------- | ---------- | ---------------------------------------------------------- |
+| 0 — Guardrails             | Done        | 2026-12-06 | 2026-12-06 | CI added; first green run pending on PR                    |
+| 1a — Better Auth           | Done        | 2026-12-06 | 2026-12-06 | Verified in the browser; also fixed Base UI dropdown crash |
+| 1 — Security & correctness | Not started |            |            |                                                            |
+| 2 — Data model             | Not started |            |            |                                                            |
+| 3 — Commerce core          | Not started |            |            |                                                            |
+| 4 — Storefront UX          | Not started |            |            |                                                            |
+| 5 — Admin UX               | Not started |            |            |                                                            |
+| 6 — Performance & caching  | Not started |            |            |                                                            |
+| 7 — SEO & accessibility    | Not started |            |            |                                                            |
+| 8 — Quality & operations   | Not started |            |            |                                                            |
 
 ---
 
@@ -446,7 +446,8 @@ Checks run during the initial audit:
 
 ## Progress log
 
-| Date       | Phase | Work                                                                | Result                                                                                                                                                                                                                                  |
-| ---------- | ----- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-10-25 | Audit | Initial static review, lint, typecheck, audit                       | 3 lint warnings, 1 high advisory, no tests/CI                                                                                                                                                                                           |
-| 2026-12-06 | 0     | Re-audit, dependency patches, hygiene, env validation, CI, Prettier | Audit had grown to 13 advisories (1 critical: cross-spawn; high: effect; moderate: next 16.4.4). Patched via next 16.4.5 + pnpm overrides; `pnpm audit --prod` clean, 2 moderate dev-only (minimatch). lint/typecheck/format/build pass |
+| Date       | Phase | Work                                                                                                                                                                          | Result                                                                                                                                                                                                                                                                                                       |
+| ---------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-10-25 | Audit | Initial static review, lint, typecheck, audit                                                                                                                                 | 3 lint warnings, 1 high advisory, no tests/CI                                                                                                                                                                                                                                                                |
+| 2026-12-06 | 0     | Re-audit, dependency patches, hygiene, env validation, CI, Prettier                                                                                                           | Audit had grown to 13 advisories (1 critical: cross-spawn; high: effect; moderate: next 16.4.4). Patched via next 16.4.5 + pnpm overrides; `pnpm audit --prod` clean, 2 moderate dev-only (minimatch). lint/typecheck/format/build pass                                                                      |
+| 2026-12-06 | 1a    | Replaced Kinde with Better Auth; migration applied to Neon (baselined `0_init`, dropped Kinde test users); fixed dropdown `MenuGroupContext` crash from the Base UI migration | Build passes. Browser-tested: proxy redirect, sign-up validation, unverified sign-in blocked, email verification, customer denied `/dashboard`, `role` not settable via API, `admin:promote`, sign-out, forgot/reset password, `next` redirect, `//` open-redirect blocked, sign-in rate limit (429 after 5) |

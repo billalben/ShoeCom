@@ -1,41 +1,29 @@
 import "server-only";
 import { z } from "zod";
 
-const serverEnvSchema = z
-  .object({
-    NODE_ENV: z
-      .enum(["development", "test", "production"])
-      .default("development"),
+const serverEnvSchema = z.object({
+  NODE_ENV: z
+    .enum(["development", "test", "production"])
+    .default("development"),
 
-    DATABASE_URL: z.url(),
+  DATABASE_URL: z.url(),
 
-    UPSTASH_REDIS_REST_URL: z.url(),
-    UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
+  UPSTASH_REDIS_REST_URL: z.url(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
 
-    BETTER_AUTH_SECRET: z
-      .string()
-      .min(32, "Generate one with: openssl rand -base64 32"),
-    BETTER_AUTH_URL: z.url(),
+  BETTER_AUTH_SECRET: z
+    .string()
+    .min(32, "Generate one with: openssl rand -base64 32"),
+  BETTER_AUTH_URL: z.url(),
 
-    UPLOADTHING_TOKEN: z.string().min(1),
+  UPLOADTHING_TOKEN: z.string().min(1),
 
-    // Transactional email (verification, password reset). Optional in
-    // development, where emails are logged to the console instead.
-    RESEND_API_KEY: z.string().min(1).optional(),
-    EMAIL_FROM: z.string().min(1).optional(),
-  })
-  .superRefine((env, ctx) => {
-    if (env.NODE_ENV !== "production") return;
-    for (const key of ["RESEND_API_KEY", "EMAIL_FROM"] as const) {
-      if (!env[key]) {
-        ctx.addIssue({
-          code: "custom",
-          path: [key],
-          message: "Required in production",
-        });
-      }
-    }
-  });
+  // Transactional email (verification, password reset). Needed in deployed
+  // environments; without them, development logs emails to the console and
+  // production skips sending (see lib/email.ts).
+  RESEND_API_KEY: z.string().min(1).optional(),
+  EMAIL_FROM: z.string().min(1).optional(),
+});
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 

@@ -144,16 +144,16 @@ The Prisma schema defines these models:
 
 ### Environment variables
 
-| Variable                   | Purpose                                                                 |
-| -------------------------- | ----------------------------------------------------------------------- |
-| `DATABASE_URL`             | PostgreSQL connection string for Prisma                                 |
-| `UPSTASH_REDIS_REST_URL`   | Upstash Redis REST endpoint (cart storage)                              |
-| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token                                                |
-| `BETTER_AUTH_SECRET`       | Signing secret, at least 32 chars (`openssl rand -base64 32`)           |
-| `BETTER_AUTH_URL`          | Public base URL of the app, e.g. `http://localhost:3000`                |
-| `UPLOADTHING_TOKEN`        | UploadThing V7 API token (image uploads)                                |
-| `RESEND_API_KEY`           | Resend API key; required in production, optional in development         |
-| `EMAIL_FROM`               | Sender, e.g. `ShoeCom <noreply@yourdomain.com>`; required in production |
+| Variable                   | Purpose                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------- |
+| `DATABASE_URL`             | PostgreSQL connection string for Prisma                                                   |
+| `UPSTASH_REDIS_REST_URL`   | Upstash Redis REST endpoint (cart storage)                                                |
+| `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis REST token                                                                  |
+| `BETTER_AUTH_SECRET`       | Signing secret, at least 32 chars (`openssl rand -base64 32`)                             |
+| `BETTER_AUTH_URL`          | Public base URL of the app, e.g. `http://localhost:3000`                                  |
+| `UPLOADTHING_TOKEN`        | UploadThing V7 API token (image uploads)                                                  |
+| `RESEND_API_KEY`           | Resend API key. Needed for real email; in development, links print to the console instead |
+| `EMAIL_FROM`               | Sender, e.g. `ShoeCom <noreply@yourdomain.com>`. Needed with `RESEND_API_KEY`             |
 
 All server variables are validated at startup by `lib/env.ts`.
 

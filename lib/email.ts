@@ -12,12 +12,18 @@ type Email = {
 const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
 
 /**
- * Send a transactional email. Without RESEND_API_KEY (local development) the
- * message is logged to the server console instead, so links can be clicked
- * from the terminal.
+ * Send a transactional email. Without RESEND_API_KEY/EMAIL_FROM, development
+ * logs the message to the server console (so links can be clicked from the
+ * terminal); production refuses, because the body holds single-use tokens.
  */
 export async function sendEmail({ to, subject, text, html }: Email) {
   if (!resend || !env.EMAIL_FROM) {
+    if (env.NODE_ENV === "production") {
+      console.error(
+        `[email] not sent ("${subject}"): set RESEND_API_KEY and EMAIL_FROM`,
+      );
+      return;
+    }
     console.info(`\n[email] to=${to} subject="${subject}"\n${text}\n`);
     return;
   }
