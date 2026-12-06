@@ -96,9 +96,11 @@ The Prisma schema defines these models:
 
 - **User** — accounts (name, unique email, `emailVerified`, `role`: `customer`/`admin`)
 - **Session / Account / Verification / RateLimit** — Better Auth tables (password hashes live in `Account`)
-- **Product** — name, description, price (in cents), images, category (`men`/`women`/`kids`), status (`draft`/`published`/`archived`), and a `isFeatured` flag
-- **Banner** — homepage banner title + image
-- **Order** — amount (in cents), status, and an optional link to a user
+- **Product** — unique `slug` (used in `/product/<slug>`), optional SKU, name, description, price and optional compare-at price (in cents), currency, images, category (`men`/`women`/`kids`), status (`draft`/`published`/`archived`), and an `isFeatured` flag
+- **ProductVariant** — one size of a product with its stock (and optional colour and SKU)
+- **Banner** — homepage banner title, image, optional link, `isActive` and `sortOrder`
+- **Order** — total (in cents), currency, `OrderStatus` (`pending`/`paid`/`fulfilled`/`cancelled`), shipping address, payment reference, and an optional link to a user
+- **OrderItem** — an order line with snapshots of the product name, size, quantity and prices
 
 ## Getting started
 
@@ -128,6 +130,12 @@ The Prisma schema defines these models:
    pnpm db:migrate
    ```
 
+   Optionally load a demo catalog (4 shoes with sizes and stock, 2 banners). Set `SEED_USER_PASSWORD` first to also get test admin/customer accounts and sample orders:
+
+   ```bash
+   pnpm db:seed
+   ```
+
 4. Start the development server:
 
    ```bash
@@ -154,6 +162,7 @@ The Prisma schema defines these models:
 | `UPLOADTHING_TOKEN`        | UploadThing V7 API token (image uploads)                                                  |
 | `RESEND_API_KEY`           | Resend API key. Needed for real email; in development, links print to the console instead |
 | `EMAIL_FROM`               | Sender, e.g. `ShoeCom <noreply@yourdomain.com>`. Needed with `RESEND_API_KEY`             |
+| `SEED_USER_PASSWORD`       | Optional, seed only: creates test admin/customer accounts and sample orders               |
 
 All server variables are validated at startup by `lib/env.ts`.
 
@@ -167,7 +176,7 @@ All server variables are validated at startup by `lib/env.ts`.
 | `pnpm lint`                             | Run ESLint                                                    |
 | `pnpm typecheck`                        | Type-check the project with `tsc --noEmit`                    |
 | `pnpm db:migrate`                       | Create/apply migrations in development (`prisma migrate dev`) |
-| `pnpm db:seed`                          | Run the seed script defined in `prisma.config.ts`             |
+| `pnpm db:seed`                          | Seed the catalog (products with sizes, banners); idempotent   |
 | `pnpm db:generate`                      | Regenerate the Prisma client into `lib/generated/prisma`      |
 | `pnpm db:studio`                        | Browse/edit the database visually                             |
 | `pnpm admin:promote <email> [--revoke]` | Grant or revoke the admin role                                |
