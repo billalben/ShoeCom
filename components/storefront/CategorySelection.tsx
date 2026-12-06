@@ -5,19 +5,19 @@ const tiles = [
   {
     href: "/products/all",
     label: "All Products",
-    image: "/all.jpeg",
+    image: "/all.webp",
     position: "object-center",
   },
   {
     href: "/products/men",
     label: "Men",
-    image: "/men.jpeg",
+    image: "/men.webp",
     position: "object-top",
   },
   {
     href: "/products/women",
     label: "Women",
-    image: "/women.jpeg",
+    image: "/women.webp",
     position: "object-top",
   },
   {

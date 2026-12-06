@@ -25,8 +25,8 @@ interface iAppProps {
 
 export function ProductCard({
   item,
-  priority = false,
-}: iAppProps & { priority?: boolean }) {
+  eager = false,
+}: iAppProps & { eager?: boolean }) {
   return (
     <div className="rounded-lg border">
       <Carousel className="mx-auto w-full">
@@ -39,7 +39,8 @@ export function ProductCard({
                   alt={`${item.name}, photo ${index + 1} of ${item.images.length}`}
                   fill
                   sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  priority={priority && index === 0}
+                  // Cards above the fold load their cover straight away.
+                  loading={eager && index === 0 ? "eager" : "lazy"}
                   className="h-full w-full rounded-lg object-cover object-center"
                 />
               </div>

@@ -13,6 +13,11 @@ import {
   SORTS,
 } from "@/lib/catalog";
 
+/** The four category pages are known up front. */
+export function generateStaticParams() {
+  return Object.keys(CATEGORIES).map((name) => ({ name }));
+}
+
 export default async function CategoriesPage({
   params,
   searchParams,
@@ -66,7 +71,7 @@ export default async function CategoriesPage({
       {products.length > 0 ? (
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((item, index) => (
-            <ProductCard item={item} key={item.id} priority={index < 3} />
+            <ProductCard item={item} key={item.id} eager={index < 3} />
           ))}
         </div>
       ) : (

@@ -33,7 +33,9 @@ export function ImageSlider({
         <Image
           width={600}
           height={600}
-          priority
+          // The main photo is the LCP element: fetch it first.
+          loading="eager"
+          fetchPriority="high"
           sizes="(min-width: 768px) 50vw, 100vw"
           src={images[index]}
           alt={`${name}, photo ${index + 1} of ${count}`}
