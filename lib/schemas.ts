@@ -149,3 +149,40 @@ export const bannerSchema = z.object({
     .max(1000, "Sort order is at most 1000")
     .default(0),
 });
+
+export const SHIPPING_COUNTRIES = [
+  { value: "US", label: "United States" },
+  { value: "CA", label: "Canada" },
+  { value: "GB", label: "United Kingdom" },
+  { value: "DE", label: "Germany" },
+  { value: "FR", label: "France" },
+  { value: "AU", label: "Australia" },
+] as const;
+
+const requiredText = (label: string, max = 100) =>
+  z
+    .string(`Enter ${label}`)
+    .trim()
+    .min(1, `Enter ${label}`)
+    .max(max, `${label[0].toUpperCase()}${label.slice(1)} is too long`);
+
+export const checkoutSchema = z.object({
+  /** Generated when the checkout page renders; makes resubmits idempotent. */
+  idempotencyKey: z.uuid(),
+  contactEmail: z.email("Enter a valid email address").max(254),
+  contactPhone: z
+    .string()
+    .trim()
+    .regex(/^[+\d][\d ()-]{6,19}$/, "Enter a valid phone number")
+    .optional(),
+  shippingName: requiredText("your full name"),
+  shippingLine1: requiredText("a street address", 200),
+  shippingLine2: z.string().trim().max(200).optional(),
+  shippingCity: requiredText("a city"),
+  shippingState: z.string().trim().max(100).optional(),
+  shippingPostalCode: requiredText("a postal code", 20),
+  shippingCountry: z.enum(
+    SHIPPING_COUNTRIES.map((country) => country.value),
+    "Choose a country",
+  ),
+});

@@ -16,6 +16,13 @@ const adminLimiter = new Ratelimit({
   prefix: "ratelimit:admin",
 });
 
+/** Placing orders: a real shopper never needs more than a few a minute. */
+const checkoutLimiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(5, "1 m"),
+  prefix: "ratelimit:checkout",
+});
+
 export class RateLimitError extends Error {
   constructor() {
     super("Too many requests. Please wait a moment and try again.");
@@ -30,3 +37,4 @@ async function check(limiter: Ratelimit, key: string) {
 
 export const limitCart = (userId: string) => check(cartLimiter, userId);
 export const limitAdmin = (userId: string) => check(adminLimiter, userId);
+export const limitCheckout = (userId: string) => check(checkoutLimiter, userId);
