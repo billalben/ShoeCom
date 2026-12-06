@@ -1,11 +1,11 @@
-import { ShoppingBagButton } from "@/components/SubmitButtons";
 import { FeaturedProducts } from "@/components/storefront/FeaturedProducts";
 import { ImageSlider } from "@/components/storefront/ImageSlider";
 import prisma from "@/lib/db";
 
 import { StarIcon } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
-import { addItem } from "@/app/actions";
+import { AddToBagForm } from "@/components/storefront/AddToBagForm";
+import { bySize } from "@/lib/format";
 import { Price } from "@/components/storefront/Price";
 
 async function getData(slug: string) {
@@ -22,6 +22,8 @@ async function getData(slug: string) {
       description: true,
       name: true,
       id: true,
+      slug: true,
+      variants: { select: { id: true, size: true, stock: true } },
     },
   });
 
@@ -45,7 +47,6 @@ export default async function ProductRoute({
 }) {
   const { slug } = await params;
   const data = await getData(slug);
-  const addProductToShoppingCart = addItem.bind(null, data.id);
 
   return (
     <>
@@ -69,9 +70,10 @@ export default async function ProductRoute({
           </div>
           <p className="mt-6 text-base text-gray-700">{data.description}</p>
 
-          <form action={addProductToShoppingCart}>
-            <ShoppingBagButton />
-          </form>
+          <AddToBagForm
+            slug={data.slug}
+            variants={[...data.variants].sort(bySize)}
+          />
         </div>
       </div>
 

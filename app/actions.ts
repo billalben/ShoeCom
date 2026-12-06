@@ -2,62 +2,24 @@
 
 import { notFound, redirect } from "next/navigation";
 import { parseWithZod } from "@conform-to/zod/v4";
-import type { SubmissionResult } from "@conform-to/react";
-import { z } from "zod";
 import { bannerSchema, productSchema } from "@/lib/schemas";
 import prisma from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { Cart } from "@/lib/types";
-import { redis } from "@/lib/redis";
-import { requireAdmin, requireUser } from "@/lib/session";
-import { Prisma } from "@/lib/generated/prisma/client";
-import { limitAdmin, limitCart, RateLimitError } from "@/lib/ratelimit";
+import { requireAdmin } from "@/lib/session";
+import { limitAdmin } from "@/lib/ratelimit";
+import {
+  type ActionState,
+  isUniqueViolation,
+  orNotFound,
+  parseId,
+  rateLimitedReply,
+  requireAdminWrite,
+} from "@/lib/action-helpers";
 import { uniqueProductSlug } from "@/lib/slug";
+import { z } from "zod";
+import { ORDER_TRANSITIONS } from "@/lib/order-status";
 
-type ActionState = SubmissionResult | undefined;
-
-const idSchema = z.string().trim().min(1).max(100);
-
-/** A missing or malformed id means the record doesn't exist: show the 404. */
-function parseId(value: unknown): string {
-  const result = idSchema.safeParse(value);
-  if (!result.success) notFound();
-  return result.data;
-}
-
-/** Prisma throws P2025 when update/delete targets a row that's already gone. */
-async function orNotFound<T>(query: Promise<T>): Promise<T> {
-  try {
-    return await query;
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2025"
-    ) {
-      notFound();
-    }
-    throw error;
-  }
-}
-
-/** Admin gate + write rate limit, shared by every dashboard mutation. */
-async function requireAdminWrite() {
-  const user = await requireAdmin();
-  if (!(await limitAdmin(user.id))) throw new RateLimitError();
-  return user;
-}
-
-/** True when a unique constraint (e.g. product SKU) rejected the write. */
-function isUniqueViolation(error: unknown) {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === "P2002"
-  );
-}
-
-const rateLimitedReply = (submission: {
-  reply: (o: { formErrors: string[] }) => SubmissionResult;
-}) => submission.reply({ formErrors: [new RateLimitError().message] });
+const orderStatusSchema = z.enum(["pending", "paid", "fulfilled", "cancelled"]);
 
 function revalidateStorefront() {
   // Product and banner changes are visible on every storefront route.
@@ -232,80 +194,44 @@ export async function toggleBannerActive(formData: FormData) {
   revalidateStorefront();
 }
 
-export async function addItem(productId: string) {
-  const id = parseId(productId);
-  const user = await requireUser(`/product/${id}`);
-  if (!(await limitCart(user.id))) throw new RateLimitError();
+/**
+ * Move an order to another status. The update is conditional on the status
+ * the admin saw, so two admins can't both apply a transition. Cancelling puts
+ * every line's quantity back into stock in the same transaction.
+ */
+export async function updateOrderStatus(formData: FormData) {
+  await requireAdminWrite();
 
-  let cart: Cart | null = await redis.get(`cart-${user.id}`);
+  const orderId = parseId(formData.get("orderId"));
+  const from = orderStatusSchema.safeParse(formData.get("from"));
+  const to = orderStatusSchema.safeParse(formData.get("to"));
+  if (!from.success || !to.success) notFound();
+  if (!ORDER_TRANSITIONS[from.data].includes(to.data)) {
+    throw new Error(`Can't move an order from ${from.data} to ${to.data}`);
+  }
 
-  const selectedProduct = await prisma.product.findFirst({
-    select: {
-      id: true,
-      name: true,
-      price: true,
-      images: true,
-    },
-    where: {
-      id,
-      status: "published",
-    },
+  await prisma.$transaction(async (tx) => {
+    const moved = await tx.order.updateMany({
+      where: { id: orderId, status: from.data },
+      data: { status: to.data },
+    });
+    // Already changed by someone else (or gone): leave it as it is.
+    if (moved.count !== 1) return;
+
+    if (to.data === "cancelled") {
+      const items = await tx.orderItem.findMany({
+        where: { orderId, variantId: { not: null } },
+        select: { variantId: true, quantity: true },
+      });
+      for (const item of items) {
+        await tx.productVariant.updateMany({
+          where: { id: item.variantId! },
+          data: { stock: { increment: item.quantity } },
+        });
+      }
+    }
   });
 
-  // Unpublished or missing products can't be added to the bag.
-  if (!selectedProduct) notFound();
-
-  if (!cart) {
-    cart = {
-      userId: user.id,
-      items: [
-        {
-          price: selectedProduct.price,
-          id: selectedProduct.id,
-          imageString: selectedProduct.images[0],
-          name: selectedProduct.name,
-          quantity: 1,
-        },
-      ],
-    };
-  } else {
-    const itemIndex = cart.items.findIndex((item) => item.id === id);
-
-    if (itemIndex !== -1) {
-      cart.items[itemIndex].quantity += 1;
-    } else {
-      cart.items.push({
-        price: selectedProduct.price,
-        id: selectedProduct.id,
-        imageString: selectedProduct.images[0],
-        name: selectedProduct.name,
-        quantity: 1,
-      });
-    }
-  }
-
-  await redis.set(`cart-${user.id}`, cart);
-
-  revalidatePath("/", "layout");
-}
-
-export async function deleteItem(formData: FormData) {
-  const user = await requireUser("/bag");
-  if (!(await limitCart(user.id))) throw new RateLimitError();
-
-  const productId = parseId(formData.get("productId"));
-
-  const cart: Cart | null = await redis.get(`cart-${user.id}`);
-
-  if (cart && cart.items) {
-    const updateCart: Cart = {
-      userId: user.id,
-      items: cart.items.filter((item) => item.id !== productId),
-    };
-
-    await redis.set(`cart-${user.id}`, updateCart);
-  }
-
-  revalidatePath("/bag");
-  revalidatePath("/", "layout");
+  revalidatePath("/dashboard", "layout");
+  revalidateStorefront();
 }

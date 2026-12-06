@@ -3,17 +3,14 @@ import { NavbarLinks } from "./NavbarLinks";
 import { ShoppingBagIcon } from "lucide-react";
 import { UserDropdown } from "./UserDropdown";
 import { buttonVariants } from "@/components/ui/button";
-import { Cart } from "@/lib/types";
-import { redis } from "@/lib/redis";
+import { cartCount } from "@/lib/cart";
 import { getCurrentUser } from "@/lib/session";
 
 export async function Navbar() {
   const user = await getCurrentUser();
 
   // Signed-out visitors have no cart: skip the Redis round-trip.
-  const cart: Cart | null = user ? await redis.get(`cart-${user.id}`) : null;
-
-  const total = cart?.items.reduce((sum, item) => sum + item.quantity, 0) || 0;
+  const total = user ? await cartCount(user.id) : 0;
 
   return (
     <nav className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
@@ -29,7 +26,11 @@ export async function Navbar() {
       <div className="flex items-center">
         {user ? (
           <>
-            <Link href="/bag" className="group mr-2 flex items-center p-2">
+            <Link
+              href="/bag"
+              className="group mr-2 flex items-center p-2"
+              aria-label={`Bag, ${total} ${total === 1 ? "item" : "items"}`}
+            >
               <ShoppingBagIcon className="h-6 w-6 text-gray-400 group-hover:text-gray-500" />
               <span className="ml-2 text-sm font-medium text-gray-700 group-hover:text-gray-800">
                 {total}
