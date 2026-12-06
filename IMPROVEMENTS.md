@@ -362,18 +362,18 @@ Checks run during the initial audit:
 
 ### Tasks
 
-- [ ] Set `metadataBase`, a title template, description, Open Graph, and Twitter metadata in the root layout.
-- [ ] Add `generateMetadata` for product and category pages (title, description, canonical, OG image).
-- [ ] Add `sitemap.ts`, `robots.ts`, and `manifest.ts`.
-- [ ] Add JSON-LD `Product`/`Offer` and `BreadcrumbList` structured data.
-- [ ] Fix heading hierarchy: one `<h1>` per page; card titles become `<h3>`.
-- [ ] Associate labels and inputs; add `aria-invalid`, `aria-describedby`, and `role="alert"` for errors.
-- [ ] Give every icon-only button an accessible name.
-- [ ] Convert gallery thumbnails to buttons and add arrow-key support.
-- [ ] Add visible focus styles and a skip link.
-- [ ] Audit color contrast and fix low-contrast text.
-- [ ] Respect `prefers-reduced-motion` for carousels and transitions.
-- [ ] Ensure the admin area is `noindex`.
+- [x] Set `metadataBase`, a title template, description, Open Graph, and Twitter metadata in the root layout.
+- [x] Add `generateMetadata` for product and category pages (title, description, canonical, OG image).
+- [x] Add `sitemap.ts`, `robots.ts`, and `manifest.ts`.
+- [x] Add JSON-LD `Product`/`Offer` and `BreadcrumbList` structured data.
+- [x] Fix heading hierarchy: one `<h1>` per page; card titles become `<h3>`. Home gets a visually hidden `<h1>`; card titles are `<h3>` (`<h2>` on the catalog, where they sit directly under the page `<h1>`).
+- [x] Associate labels and inputs; add `aria-invalid`, `aria-describedby`, and `role="alert"` for errors. Done for admin forms in Phase 5; auth and checkout forms verified.
+- [x] Give every icon-only button an accessible name.
+- [x] Convert gallery thumbnails to buttons and add arrow-key support. Done in Phase 4.
+- [x] Add visible focus styles and a skip link. Skip link added in Phase 4.
+- [x] Audit color contrast and fix low-contrast text. Price badge, struck-through price, avatar initials.
+- [x] Respect `prefers-reduced-motion` for carousels and transitions. Global CSS rule; hover zooms are `motion-safe`.
+- [x] Ensure the admin area is `noindex`.
 
 ### Acceptance criteria
 
@@ -417,18 +417,18 @@ Checks run during the initial audit:
 
 ## Phase status
 
-| Phase                      | Status      | Started    | Completed  | Notes                                                                       |
-| -------------------------- | ----------- | ---------- | ---------- | --------------------------------------------------------------------------- |
-| 0 — Guardrails             | Done        | 2026-12-06 | 2026-12-06 | CI added; first green run pending on PR                                     |
-| 1a — Better Auth           | Done        | 2026-12-06 | 2026-12-06 | Verified in the browser; also fixed Base UI dropdown crash                  |
-| 1 — Security & correctness | Done        | 2026-12-06 | 2026-12-06 | Prices migrated to cents on Neon; admin forms not browser-tested            |
-| 2 — Data model             | Done        | 2026-12-06 | 2026-12-06 | Applied to Neon; product create not browser-tested (needs an upload)        |
-| 3 — Commerce core          | Done        | 2026-12-06 | 2026-12-06 | Mock payment; verified on a throwaway DB                                    |
-| 4 — Storefront UX          | Done        | 2026-12-06 | 2026-12-06 | Dashboard tables done in Phase 5                                            |
-| 5 — Admin UX               | Done        | 2026-12-06 | 2026-12-06 | Delete pages kept; orphan uploads not cleaned                               |
-| 6 — Performance & caching  | Done        | 2026-12-06 | 2026-12-06 | Cache Components adopted; no Lighthouse run (local Performance API instead) |
-| 7 — SEO & accessibility    | Not started |            |            |                                                                             |
-| 8 — Quality & operations   | Not started |            |            |                                                                             |
+| Phase                      | Status      | Started    | Completed  | Notes                                                                         |
+| -------------------------- | ----------- | ---------- | ---------- | ----------------------------------------------------------------------------- |
+| 0 — Guardrails             | Done        | 2026-12-06 | 2026-12-06 | CI added; first green run pending on PR                                       |
+| 1a — Better Auth           | Done        | 2026-12-06 | 2026-12-06 | Verified in the browser; also fixed Base UI dropdown crash                    |
+| 1 — Security & correctness | Done        | 2026-12-06 | 2026-12-06 | Prices migrated to cents on Neon; admin forms not browser-tested              |
+| 2 — Data model             | Done        | 2026-12-06 | 2026-12-06 | Applied to Neon; product create not browser-tested (needs an upload)          |
+| 3 — Commerce core          | Done        | 2026-12-06 | 2026-12-06 | Mock payment; verified on a throwaway DB                                      |
+| 4 — Storefront UX          | Done        | 2026-12-06 | 2026-12-06 | Dashboard tables done in Phase 5                                              |
+| 5 — Admin UX               | Done        | 2026-12-06 | 2026-12-06 | Delete pages kept; orphan uploads not cleaned                                 |
+| 6 — Performance & caching  | Done        | 2026-12-06 | 2026-12-06 | Cache Components adopted; no Lighthouse run (local Performance API instead)   |
+| 7 — SEO & accessibility    | Done        | 2026-12-06 | 2026-12-06 | axe clean on main routes; keyboard checked on key flows, no screen-reader run |
+| 8 — Quality & operations   | Not started |            |            |                                                                               |
 
 ---
 
@@ -457,3 +457,4 @@ Checks run during the initial audit:
 | 2026-12-06 | 4     | Mobile drawer nav; catalog search (name/description), sort (newest, price) and category chips via `next/form` GET, 9 per page with pagination; breadcrumbs, colour, related products by category; quantity picker on add-to-bag; sonner toasts; empty states (featured, catalog, bag) and loading skeletons (catalog, bag); hero fallback with no banners; Kids tile; alt text, `sizes`, `priority`; skip link, `aria-current`, gallery thumbnails as buttons with arrow keys; fake stars removed                                                                                                                                                                                                                                                                                                                                                                                            | lint/typecheck/build pass. Browser on Neon: search + sort + chip keep params with no full reload, empty result state, pagination (tested with page size 2), 375 px no horizontal overflow, drawer opens and closes on navigation, gallery click and arrow keys, skip link visible on Tab. On a throwaway DB signed in: quantity 2 added with toast, badge 2, size and quantity kept, over-stock add refused with a message. Not done: axe audit (Phase 7), dashboard tables (Phase 5)                                                                                                                                                                                                                                                           |
 | 2026-12-06 | 5     | Search, status filter, sort and pagination (10/page) on products, orders and banners via URL params; status badges and `formatDate`; table empty states; columns hide on small screens; mutations redirect with an allow-listed `?notice=` shown as a toast (product/banner create, edit, delete, banner show/hide, order status, including a "changed by someone else" error); stats via `count`/`aggregate`, chart summed per day in SQL with empty days filled; Suspense skeletons on the overview and a dashboard `loading.tsx`; create and edit merged into one `ProductForm` with labels tied to inputs, `aria-invalid`/`aria-describedby` and hints; image manager (append uploads, move earlier/later, remove, max 10, no duplicates); removed images deleted from UploadThing after commit with `after()` unless still in use; seed orders now have subtotal/shipping/contact email | lint/typecheck/build pass. Browser on a throwaway DB as admin: overview totals ($900 from 4 paid/fulfilled orders) and 7-day chart; orders filtered by status and found by `SC-000002`; marking an order fulfilled shows a toast and clears the param; products search + sort + archived empty state; name error is linked to the input; reordering photos changed the cover and saved with a toast; banner hide toast; delete with toast; at 375 px no sideways scroll. Not done: UploadThing deletion not exercised (seed images are local files), uploads never saved stay in UploadThing                                                                                                                                                    |
 | 2026-12-06 | 6     | Image optimizer on (AVIF/WebP, `qualities: [75]`, 30-day TTL); deprecated `priority` replaced; category tiles converted to WebP; Recharts and the UploadThing dropzone lazy-loaded with `next/dynamic`; UploadThing SSR plugin moved to the dashboard layout; Cache Components + Partial Prefetching: cached, tagged catalog/product/banner queries, `generateStaticParams` for categories and products (placeholder when the catalog is empty), navbar session and bag count behind Suspense, cached footer, loading boundaries for checkout and auth pages, dashboard layout `instant = false` (blocking admin gate); `revalidatePath("/", "layout")` replaced with `updateTag` (`products`, `banners`, `product:<id>` on stock changes) and `refresh()` for the bag                                                                                                                       | Production build, local, warm, measured with the Performance API (no Lighthouse). Before → after: TTFB home 65 → 6 ms, catalog 492 → 13 ms, product 78 → 5 ms; LCP catalog 884 → 380 ms, product 460 → 60 ms; every image was the 1728 px original (up to 19× its display size), now AVIF at display size; CLS ≤ 0.001; JS unchanged (~870 KB raw / 279 KB gzip, mostly the framework). Storefront routes went from all dynamic (ƒ) to partial prerender (◐). On a production build against a throwaway DB: bag badge updates after add, checkout and cancel change "Only N left" on the product page, admin price edit shows at once in the catalog and product page, hidden banner leaves the homepage. Build also passes against an empty DB |
+| 2026-12-06 | 7     | Site metadata (`metadataBase`, title template, Open Graph, Twitter) from `lib/site.ts`; per-page titles, including every admin page; `generateMetadata` with canonical and OG image for product and category pages; Product/Offer and BreadcrumbList JSON-LD; `sitemap.ts`, `robots.ts`, `manifest.ts`; admin `noindex`; 404 title; one `<h1>` per page; carousel, size radio, account menu, bag remove and banner toggle names; contrast fixes; inline links underlined; `prefers-reduced-motion`. Also fixed a Phase 6 regression: the session read now calls `connection()` first, because Better Auth uses crypto and the clock, which Cache Components refused while prerendering signed-in pages                                                                                                                                                                                       | typecheck/lint/format/build pass. axe-core 4.14 (WCAG 2.1 AA + best practice) reports 0 violations on home, catalog, product, sign-up (with errors shown), bag, checkout (with errors shown), dashboard, orders, products, banners and both create forms (signed-in pages on a throwaway DB). sitemap.xml, robots.txt and the manifest served; product JSON-LD parses with price, currency and availability; skip link is the first Tab stop. Not done: screen-reader run, Rich Results Test (needs a public URL); missing pages stream with status 200 plus `noindex` in dev                                                                                                                                                                   |

@@ -20,6 +20,8 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 - Size and quantity picker with live stock, toast confirmations, and a shopping bag with quantity controls
 - Checkout with contact and shipping details, a clearly labelled demo payment, and an order confirmation page
 - Account sign-in/sign-up with a hosted login page
+- Search-friendly pages: per-page titles and descriptions, Open Graph tags, product structured data (JSON-LD), `sitemap.xml`, `robots.txt` and a web manifest
+- Accessibility checked with axe (WCAG 2.1 AA): labelled controls, one heading per page, sufficient contrast, and reduced motion when the OS asks for it
 
 ### For the store owner
 
@@ -193,7 +195,7 @@ All server variables are validated at startup by `lib/env.ts`.
 
 ## Deployment
 
-The app is built to deploy easily on [Vercel](https://vercel.com/). Connect your repo, set the environment variables above, and Vercel will run the build automatically — it detects pnpm from `pnpm-lock.yaml` and the `packageManager` field, so no install-command override is needed. Remember to point your PostgreSQL, Upstash, UploadThing and Resend services to production credentials, set `BETTER_AUTH_URL` to the production URL, and generate a fresh `BETTER_AUTH_SECRET`.
+The app is built to deploy easily on [Vercel](https://vercel.com/). Connect your repo, set the environment variables above, and Vercel will run the build automatically — it detects pnpm from `pnpm-lock.yaml` and the `packageManager` field, so no install-command override is needed. Remember to point your PostgreSQL, Upstash, UploadThing and Resend services to production credentials, set `BETTER_AUTH_URL` to the production URL (it is also the base for canonical links, the sitemap and Open Graph URLs), and generate a fresh `BETTER_AUTH_SECRET`.
 
 ## Notes
 
