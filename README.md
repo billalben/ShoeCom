@@ -23,10 +23,12 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 
 ### For the store owner
 
-- Dashboard overview with revenue, sales, product, and user counts
-- 7-day revenue chart and recent sales list
-- Full product management: create, edit, delete, set price/category/status, mark as featured
-- Banner management for the homepage
+- Dashboard overview with revenue, sales, product, and customer counts, a 7-day revenue chart, and recent sales
+- Searchable, sortable, paginated tables for products, orders, and banners, with status filters
+- Full product management: create, edit, delete, set price/category/status, sizes and stock, mark as featured
+- Photo manager: upload more, reorder, set the cover, remove (removed files are deleted from UploadThing)
+- Order detail with guarded status changes; banner management for the homepage
+- Toast confirmation after every change
 - All dashboard routes are protected — only the admin email can access them
 
 ## Tech stack
