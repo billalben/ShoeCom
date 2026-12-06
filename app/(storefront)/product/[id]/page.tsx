@@ -6,11 +6,14 @@ import prisma from "@/lib/db";
 import { StarIcon } from "lucide-react";
 import { notFound } from "next/navigation";
 import { addItem } from "@/app/actions";
+import { formatCurrency } from "@/lib/format";
 
 async function getData(productId: string) {
-  const data = await prisma.product.findUnique({
+  // Drafts and archived products are not public, even by direct link.
+  const data = await prisma.product.findFirst({
     where: {
       id: productId,
+      status: "published",
     },
     select: {
       price: true,
@@ -44,7 +47,9 @@ export default async function ProductIdRoute({
           <h1 className="text-3xl font-extrabold tracking-wide text-gray-900 uppercase">
             {data.name}
           </h1>
-          <p className="mt-3 text-2xl text-gray-900">${data.price}</p>
+          <p className="mt-3 text-2xl text-gray-900">
+            {formatCurrency(data.price)}
+          </p>
           <div className="mt-3 flex items-center gap-1">
             {Array.from({ length: 5 }).map((_, index) => (
               <StarIcon

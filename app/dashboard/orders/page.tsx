@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatCurrency } from "@/lib/format";
 
 async function getData() {
   const data = await prisma.order.findMany({
@@ -74,7 +75,7 @@ export default async function OrdersPage() {
                   {new Intl.DateTimeFormat("en-US").format(item.createdAt)}
                 </TableCell>
                 <TableCell className="text-right">
-                  ${new Intl.NumberFormat("en-US").format(item.amount / 100)}
+                  {formatCurrency(item.amount)}
                 </TableCell>
               </TableRow>
             ))}

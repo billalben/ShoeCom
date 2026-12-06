@@ -9,6 +9,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import Image from "next/image";
 import Link from "next/link";
+import { formatCurrency } from "@/lib/format";
 
 interface iAppProps {
   item: {
@@ -46,7 +47,7 @@ export function ProductCard({ item }: iAppProps) {
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-semibold">{item.name}</h1>
           <h3 className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary ring-1 ring-primary/10 ring-inset">
-            ${item.price}
+            {formatCurrency(item.price)}
           </h3>
         </div>
         <p

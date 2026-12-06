@@ -1,6 +1,7 @@
 import prisma from "@/lib/db";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatCurrency } from "@/lib/format";
 
 async function getData() {
   const data = await prisma.order.findMany({
@@ -53,7 +54,7 @@ export async function RecentSales() {
               </p>
             </div>
             <p className="ml-auto font-medium">
-              +${new Intl.NumberFormat("en-US").format(item.amount / 100)}
+              +{formatCurrency(item.amount)}
             </p>
           </div>
         ))}

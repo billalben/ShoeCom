@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/session";
 import { ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { formatCurrency } from "@/lib/format";
 
 export default async function BagRoute() {
   const user = await requireUser("/bag");
@@ -19,7 +20,7 @@ export default async function BagRoute() {
   return (
     <div className="min-h-[calc(100vh-160px)] sm:container">
       {!cart || !cart.items || cart.items.length === 0 ? (
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+        <div className="flex min-h-[calc(100vh-160px)] flex-col items-center justify-center text-center">
           <div className="mx-auto grid h-20 w-20 place-content-center rounded-full bg-primary/10">
             <ShoppingBag className="h-10 w-10 text-primary" />
           </div>
@@ -53,7 +54,7 @@ export default async function BagRoute() {
                 <div className="flex h-full flex-col justify-between">
                   <div className="flex items-center gap-x-2">
                     <p>{item.quantity} x</p>
-                    <p>${item.price}</p>
+                    <p>{formatCurrency(item.price)}</p>
                   </div>
 
                   <form action={deleteItem} className="text-end">
@@ -68,7 +69,7 @@ export default async function BagRoute() {
             <div className="col-span-full rounded-md border p-4">
               <div className="flex items-center justify-between font-medium">
                 <p>Subtotal:</p>
-                <p>${new Intl.NumberFormat("en-US").format(totalPrice)}</p>
+                <p>{formatCurrency(totalPrice)}</p>
               </div>
 
               <CheckoutButton />

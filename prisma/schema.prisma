@@ -89,7 +89,7 @@ model Product {
   name        String
   description String
   status      ProductStatus
-  price       Int
+  price       Int // integer cents (USD)
   images      String[]
   category    Category
   isFeatured  Boolean       @default(false)
@@ -108,7 +108,7 @@ model Banner {
 model Order {
   id     String  @id @default(uuid())
   status String  @default("pending")
-  amount Int
+  amount Int // integer cents (USD)
   user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
   userId String?
 
