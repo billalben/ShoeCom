@@ -30,6 +30,8 @@ const dateTime = new Intl.DateTimeFormat("en-US", {
   timeStyle: "short",
 });
 
+export const metadata = { title: "Order" };
+
 export default async function OrderDetailPage({
   params,
 }: {

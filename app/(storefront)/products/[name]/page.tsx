@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SearchXIcon } from "lucide-react";
@@ -12,6 +13,23 @@ import {
   searchProducts,
   SORTS,
 } from "@/lib/catalog";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ name: string }>;
+}): Promise<Metadata> {
+  const { name } = await params;
+  if (!isCategory(name)) return { title: "Category not found" };
+  const label = name === "all" ? "shoes" : `${name}'s shoes`;
+  return {
+    title: CATEGORIES[name],
+    description: `Shop ${label} at ShoeCom: search, sort by price and find your size.`,
+    // Search/sort/page variants point back at the plain category page.
+    alternates: { canonical: `/products/${name}` },
+    openGraph: { url: `/products/${name}` },
+  };
+}
 
 /** The four category pages are known up front. */
 export function generateStaticParams() {
@@ -71,7 +89,12 @@ export default async function CategoriesPage({
       {products.length > 0 ? (
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((item, index) => (
-            <ProductCard item={item} key={item.id} eager={index < 3} />
+            <ProductCard
+              item={item}
+              key={item.id}
+              eager={index < 3}
+              headingLevel={2}
+            />
           ))}
         </div>
       ) : (

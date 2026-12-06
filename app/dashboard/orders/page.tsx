@@ -53,6 +53,8 @@ function orderNumberFrom(q: string) {
   return match ? Number(match[1]) : undefined;
 }
 
+export const metadata = { title: "Orders" };
+
 export default async function OrdersPage({
   searchParams,
 }: {

@@ -20,6 +20,8 @@ async function getData(productId: string) {
   return { ...data, variants: data.variants.sort(bySize) };
 }
 
+export const metadata = { title: "Edit product" };
+
 export default async function EditRoute({
   params,
 }: {

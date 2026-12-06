@@ -62,6 +62,8 @@ const STATUSES = (["draft", "published", "archived"] as const).map((value) => ({
   label: PRODUCT_STATUS_LABEL[value],
 }));
 
+export const metadata = { title: "Products" };
+
 export default async function ProductsRoute({
   searchParams,
 }: {

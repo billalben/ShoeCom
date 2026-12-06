@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/session";
 import { SignOutButton } from "@/components/auth/AuthForms";
 import { DashboardNavigation } from "@/components/dashboard/DashboardNavigation";
@@ -32,6 +33,12 @@ import { ourFileRouter } from "@/app/api/uploadthing/core";
  * Every dashboard page is per-request anyway (nothing here is cached).
  */
 export const instant = false;
+
+export const metadata: Metadata = {
+  title: { default: "Dashboard", template: "%s · ShoeCom admin" },
+  // Admin pages are behind sign-in, but say so explicitly too.
+  robots: { index: false, follow: false },
+};
 
 export default async function DashboardLayout({
   children,

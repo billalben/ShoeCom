@@ -12,6 +12,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/db";
 
+export const metadata = { title: "Delete banner" };
+
 export default async function DeleteBannerRoute({
   params,
 }: {
