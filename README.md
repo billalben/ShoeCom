@@ -14,9 +14,10 @@ ShoeCom is an online shoe store built as a single web application. It has two si
 ### For shoppers
 
 - Home page with hero banner, category shortcuts, and featured products
-- Product catalog filtered by category (`all`, `men`, `women`, `kids`)
-- Product detail pages with an image gallery and description
-- Size picker with live stock, and a shopping bag with quantity controls
+- Product catalog by category (`all`, `men`, `women`, `kids`) with search, sorting, and pagination
+- Mobile navigation drawer, skip link, and keyboard-friendly image gallery
+- Product detail pages with breadcrumbs, an image gallery, description, and related products
+- Size and quantity picker with live stock, toast confirmations, and a shopping bag with quantity controls
 - Checkout with contact and shipping details, a clearly labelled demo payment, and an order confirmation page
 - Account sign-in/sign-up with a hosted login page
 

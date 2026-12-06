@@ -268,20 +268,20 @@ Checks run during the initial audit:
 
 ### Tasks
 
-- [ ] Add a mobile navigation drawer with all categories, account, and bag.
-- [ ] Add product search, sort (newest, price), and category filters.
-- [ ] Add pagination or infinite scroll to the catalog.
-- [ ] Add size and color selection, quantity picker, and stock feedback on product pages.
-- [ ] Add breadcrumbs, category links, and related products by category.
-- [ ] Replace the fake 5-star rating with real review data or remove it.
-- [ ] Add a global toast system for add-to-cart and errors.
-- [ ] Add empty states for featured products, catalog, and bag.
-- [ ] Add homepage fallbacks when there are no banners or featured products.
-- [ ] Add Kids to the category grid.
-- [ ] Add image `alt` text from product names and `sizes`/`priority` where appropriate.
-- [ ] Add a skip link, focus states, and keyboard support for gallery thumbnails.
-- [ ] Make dashboard tables responsive (cards on small screens) if not handled in Phase 5.
-- [ ] Decide whether to implement a dark-mode toggle or remove unused dark tokens.
+- [x] Add a mobile navigation drawer with all categories, account, and bag.
+- [x] Add product search, sort (newest, price), and category filters.
+- [x] Add pagination or infinite scroll to the catalog.
+- [x] Add size and color selection, quantity picker, and stock feedback on product pages. (Each product has one colour, so it is shown, not picked.)
+- [x] Add breadcrumbs, category links, and related products by category.
+- [x] Replace the fake 5-star rating with real review data or remove it. (Removed.)
+- [x] Add a global toast system for add-to-cart and errors.
+- [x] Add empty states for featured products, catalog, and bag.
+- [x] Add homepage fallbacks when there are no banners or featured products.
+- [x] Add Kids to the category grid.
+- [x] Add image `alt` text from product names and `sizes`/`priority` where appropriate.
+- [x] Add a skip link, focus states, and keyboard support for gallery thumbnails.
+- [ ] Make dashboard tables responsive (cards on small screens) if not handled in Phase 5. **Moved to Phase 5.**
+- [x] Decide whether to implement a dark-mode toggle or remove unused dark tokens. (No toggle; tokens kept, see open decision 6.)
 
 ### Acceptance criteria
 
@@ -424,7 +424,7 @@ Checks run during the initial audit:
 | 1 — Security & correctness | Done        | 2026-12-06 | 2026-12-06 | Prices migrated to cents on Neon; admin forms not browser-tested     |
 | 2 — Data model             | Done        | 2026-12-06 | 2026-12-06 | Applied to Neon; product create not browser-tested (needs an upload) |
 | 3 — Commerce core          | Done        | 2026-12-06 | 2026-12-06 | Mock payment; verified on a throwaway DB                             |
-| 4 — Storefront UX          | Not started |            |            |                                                                      |
+| 4 — Storefront UX          | Done        | 2026-12-06 | 2026-12-06 | Dashboard tables moved to Phase 5                                    |
 | 5 — Admin UX               | Not started |            |            |                                                                      |
 | 6 — Performance & caching  | Not started |            |            |                                                                      |
 | 7 — SEO & accessibility    | Not started |            |            |                                                                      |
@@ -439,8 +439,8 @@ Checks run during the initial audit:
 3. **Schema scope:** are product variants, inventory, and order line items in scope? They are required for Phases 2–3. **Done in Phase 2.**
 4. **Currency:** USD only, or configurable currency/locale?
 5. **Caching:** adopt Next 16 `cacheComponents`, or stay with `revalidatePath` and targeted ISR?
-6. **Dark mode:** implement a toggle or remove the unused dark tokens?
-7. **Reviews:** build real reviews in this plan, or remove the rating UI for now?
+6. **Dark mode:** implement a toggle or remove the unused dark tokens? **Decided 2026-12-06:** no toggle for now; the shadcn dark tokens stay so one can be added later.
+7. **Reviews:** build real reviews in this plan, or remove the rating UI for now? **Decided 2026-12-06:** fake stars removed; real reviews are out of scope.
 
 ---
 
@@ -454,3 +454,4 @@ Checks run during the initial audit:
 | 2026-12-06 | 1     | Draft/archived hidden; prices in cents (`formatCurrency`, migration `20261206150000_product_price_cents` applied); security headers; error/404/global-error pages; safe id parsing + P2025 → 404; delete-page existence checks; UploadThing URL allowlist; upload logs removed; Upstash rate limits (30/min) on cart and admin writes; bag empty state centred                                                                                                                                                                                                                                                                    | lint/typecheck/build pass. Checked: headers on `/`, prices render `$210.00`, draft product 404s and leaves the catalog, unknown product/route show 404 page, allowlist rejects non-UploadThing/`http:` URLs and all 22 stored URLs pass. Admin forms and rate-limit responses not exercised in the browser                                                                                                                                                                                                                                                                   |
 | 2026-12-06 | 2     | Product slug/SKU/compare-at/currency/updatedAt; `ProductVariant` (size, stock); `OrderItem`; `OrderStatus` enum + shipping/payment fields on `Order`; banner link/active/sort; indexes. Hand-edited migration backfills slugs and converts status in place. `/product/<slug>` with 308 from old id URLs. Admin sizes/stock editor, SKU, compare-at; banner link/order/active toggle. Idempotent seed (users/orders only with `SEED_USER_PASSWORD`)                                                                                                                                                                                | Migration tested on a throwaway Postgres with legacy rows (duplicate names, unknown status) and from empty; no drift. Seed run twice on a fresh DB: 4 products, 37 sizes, 7 orders, no duplicates. Applied + seeded (sizes only) on Neon. Browser: seeded admin sign-in, edit product (compare-at validation, size removed, stock change, variant rows kept), struck-through price, hidden banner leaves the hero, dashboard/orders render. Not done: product create in the browser; index usage not measured (tables too small)                                             |
 | 2026-12-06 | 3     | Size picker; bag in Redis hashes per variant, all writes via one Lua script (atomic, 30-day TTL, capped at stock and 10/line); quantity steppers; price-at-add snapshot to flag changes; `lib/pricing.ts` totals; checkout form (contact, address, demo payment); order placed in one transaction with conditional stock decrements, cart cleared after commit; idempotency key per checkout view; 5/min checkout limit; confirmation page `SC-000123`; admin order detail with guarded status transitions, cancel restores stock; revenue counts paid/fulfilled only. Migration `20261206190000_checkout_fields` applied to Neon | On a throwaway DB in the browser: add-to-bag capped at stock, price change flagged in bag and blocks the first checkout submit (address kept), double `requestSubmit` created one order, stock 2 → 0, bag emptied, confirmation shown, other users get 404, admin cancel set stock back to 2. Script: 10 concurrent decrements on stock 3 → 3 succeed, stock 0. Found and fixed: React form reset after actions wiped the chosen size and the checkout address. Not done: customer order history page; seeded pending orders never took stock, so cancelling them adds stock |
+| 2026-12-06 | 4     | Mobile drawer nav; catalog search (name/description), sort (newest, price) and category chips via `next/form` GET, 9 per page with pagination; breadcrumbs, colour, related products by category; quantity picker on add-to-bag; sonner toasts; empty states (featured, catalog, bag) and loading skeletons (catalog, bag); hero fallback with no banners; Kids tile; alt text, `sizes`, `priority`; skip link, `aria-current`, gallery thumbnails as buttons with arrow keys; fake stars removed                                                                                                                                 | lint/typecheck/build pass. Browser on Neon: search + sort + chip keep params with no full reload, empty result state, pagination (tested with page size 2), 375 px no horizontal overflow, drawer opens and closes on navigation, gallery click and arrow keys, skip link visible on Tab. On a throwaway DB signed in: quantity 2 added with toast, badge 2, size and quantity kept, over-stock add refused with a message. Not done: axe audit (Phase 7), dashboard tables (Phase 5)                                                                                        |
