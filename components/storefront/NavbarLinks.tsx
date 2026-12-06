@@ -33,7 +33,12 @@ export const navbarLinks = [
 ];
 
 export function NavbarLinks() {
-  const location = usePathname();
+  return <NavbarLinksList pathname={usePathname()} />;
+}
+
+/** The links; `pathname` null (while prerendering) marks none as current. */
+export function NavbarLinksList({ pathname }: { pathname: string | null }) {
+  const location = pathname;
 
   return (
     <nav

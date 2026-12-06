@@ -2,7 +2,8 @@
 
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { updateTag } from "next/cache";
+import { TAGS } from "@/lib/cache-tags";
 import { parseWithZod } from "@conform-to/zod/v4";
 import prisma from "@/lib/db";
 import { requireUser } from "@/lib/session";
@@ -139,7 +140,9 @@ export async function placeOrder(_prev: ActionState, formData: FormData) {
   }
 
   await clearCart(user.id);
-  revalidatePath("/", "layout");
-  revalidatePath("/dashboard", "layout");
+  // Stock went down: refresh those product pages' size pickers.
+  for (const productId of new Set(cart.lines.map((line) => line.productId))) {
+    updateTag(TAGS.product(productId));
+  }
   redirect(successUrl(orderId));
 }

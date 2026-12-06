@@ -1,5 +1,4 @@
-import prisma from "@/lib/db";
-import { productCardSelect } from "@/lib/catalog";
+import { getRelatedProducts } from "@/lib/catalog";
 import type { Category } from "@/lib/generated/prisma/client";
 import { ProductCard } from "./ProductCard";
 
@@ -14,22 +13,10 @@ export async function RelatedProducts({
   productId: string;
   category: Category;
 }) {
-  const base = { status: "published" as const, id: { not: productId } };
-  let products = await prisma.product.findMany({
-    where: { ...base, category },
-    select: productCardSelect,
-    orderBy: { createdAt: "desc" },
-    take: 3,
-  });
-  const sameCategory = products.length > 0;
-  if (!sameCategory) {
-    products = await prisma.product.findMany({
-      where: { ...base, isFeatured: true },
-      select: productCardSelect,
-      orderBy: { createdAt: "desc" },
-      take: 3,
-    });
-  }
+  const { products, sameCategory } = await getRelatedProducts(
+    productId,
+    category,
+  );
   if (products.length === 0) return null;
 
   return (

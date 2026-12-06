@@ -1,24 +1,7 @@
-import prisma from "@/lib/db";
-import { productCardSelect } from "@/lib/catalog";
+import { getFeaturedProducts } from "@/lib/catalog";
 import { LoadingProductCard, ProductCard } from "./ProductCard";
 import { Suspense } from "react";
 import Link from "next/link";
-
-async function getData() {
-  const data = await prisma.product.findMany({
-    where: {
-      status: "published",
-      isFeatured: true,
-    },
-    select: productCardSelect,
-    orderBy: {
-      createdAt: "desc",
-    },
-    take: 3,
-  });
-
-  return data;
-}
 
 export function FeaturedProducts() {
   return (
@@ -34,7 +17,7 @@ export function FeaturedProducts() {
 }
 
 async function LoadFeaturedProducts() {
-  const data = await getData();
+  const data = await getFeaturedProducts();
 
   if (data.length === 0) {
     return (

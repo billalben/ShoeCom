@@ -1,4 +1,4 @@
-import prisma from "@/lib/db";
+import { getActiveBanners } from "@/lib/catalog";
 import {
   Carousel,
   CarouselContent,
@@ -10,17 +10,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 
-async function getData() {
-  const data = await prisma.banner.findMany({
-    where: { isActive: true },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-  });
-
-  return data;
-}
-
 export async function Hero() {
-  const data = await getData();
+  const data = await getActiveBanners();
 
   // No active banners: a simple branded hero instead of an empty carousel.
   if (data.length === 0) {
@@ -50,7 +41,8 @@ export async function Hero() {
                 src={item.imageString}
                 fill
                 sizes="(min-width: 1280px) 1280px, 100vw"
-                priority={index === 0}
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "auto"}
                 className="h-full w-full rounded-xl object-cover"
               />
               <div className="absolute top-6 left-6 rounded-xl bg-neutral-500/75 px-4 py-2 text-white shadow-lg transition-transform hover:scale-105">

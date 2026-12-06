@@ -1,6 +1,8 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import prisma from "@/lib/db";
-import type { Prisma } from "@/lib/generated/prisma/client";
+import { TAGS } from "@/lib/cache-tags";
+import type { Category, Prisma } from "@/lib/generated/prisma/client";
 
 export const CATEGORIES = {
   all: "All Products",
@@ -63,6 +65,10 @@ export async function searchProducts({
   sort: SortKey;
   page: number;
 }) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.products);
+
   const where: Prisma.ProductWhereInput = {
     status: "published",
     ...(category === "all" ? {} : { category }),
@@ -88,4 +94,102 @@ export async function searchProducts({
   ]);
 
   return { total, products, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+}
+
+/** Up to three featured products for the homepage. */
+export async function getFeaturedProducts() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.products);
+
+  return prisma.product.findMany({
+    where: { status: "published", isFeatured: true },
+    select: productCardSelect,
+    orderBy: { createdAt: "desc" },
+    take: 3,
+  });
+}
+
+/**
+ * Up to three other published products from the same category, or featured
+ * products when the category has nothing else.
+ */
+export async function getRelatedProducts(
+  productId: string,
+  category: Category,
+) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.products);
+
+  const base = { status: "published" as const, id: { not: productId } };
+  const sameCategory = await prisma.product.findMany({
+    where: { ...base, category },
+    select: productCardSelect,
+    orderBy: { createdAt: "desc" },
+    take: 3,
+  });
+  if (sameCategory.length > 0) {
+    return { products: sameCategory, sameCategory: true };
+  }
+  const featured = await prisma.product.findMany({
+    where: { ...base, isFeatured: true },
+    select: productCardSelect,
+    orderBy: { createdAt: "desc" },
+    take: 3,
+  });
+  return { products: featured, sameCategory: false };
+}
+
+/**
+ * A published product for its page, or null. Tagged with the product id too,
+ * so a stock change (checkout, cancelled order) refreshes only this page.
+ */
+export async function getProductBySlug(slug: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.products);
+
+  const product = await prisma.product.findFirst({
+    where: { slug, status: "published" },
+    select: {
+      price: true,
+      compareAtPrice: true,
+      images: true,
+      description: true,
+      name: true,
+      id: true,
+      slug: true,
+      category: true,
+      variants: { select: { id: true, size: true, stock: true, color: true } },
+    },
+  });
+  if (product) cacheTag(TAGS.product(product.id));
+  return product;
+}
+
+/** Slugs to prerender at build time (every published product). */
+export async function getPublishedSlugs() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.products);
+
+  const products = await prisma.product.findMany({
+    where: { status: "published" },
+    select: { slug: true },
+  });
+  return products.map((product) => product.slug);
+}
+
+/** Active homepage banners, in display order. */
+export async function getActiveBanners() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.banners);
+
+  return prisma.banner.findMany({
+    where: { isActive: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+    select: { id: true, title: true, imageString: true, linkUrl: true },
+  });
 }

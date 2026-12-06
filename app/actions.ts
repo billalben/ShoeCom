@@ -4,7 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { parseWithZod } from "@conform-to/zod/v4";
 import { bannerSchema, productSchema } from "@/lib/schemas";
 import prisma from "@/lib/db";
-import { revalidatePath } from "next/cache";
+import { updateTag } from "next/cache";
+import { TAGS } from "@/lib/cache-tags";
 import { requireAdmin } from "@/lib/session";
 import { limitAdmin } from "@/lib/ratelimit";
 import {
@@ -24,9 +25,16 @@ import { deleteUnusedImages } from "@/lib/uploadthing-server";
 
 const orderStatusSchema = z.enum(["pending", "paid", "fulfilled", "cancelled"]);
 
-function revalidateStorefront() {
-  // Product and banner changes are visible on every storefront route.
-  revalidatePath("/", "layout");
+/**
+ * Expire the storefront's cached data for what changed. The dashboard isn't
+ * cached (it renders per request), so it needs nothing here.
+ */
+function expireProducts() {
+  updateTag(TAGS.products);
+}
+
+function expireBanners() {
+  updateTag(TAGS.banners);
 }
 
 export async function createProduct(
@@ -62,8 +70,7 @@ export async function createProduct(
     });
   }
 
-  revalidatePath("/dashboard/products");
-  revalidateStorefront();
+  expireProducts();
 
   redirect(withNotice("/dashboard/products", "product-created"));
 }
@@ -130,8 +137,7 @@ export async function editProduct(_prevState: ActionState, formData: FormData) {
   );
   after(() => deleteUnusedImages(removed));
 
-  revalidatePath("/dashboard/products");
-  revalidateStorefront();
+  expireProducts();
 
   redirect(withNotice("/dashboard/products", "product-updated"));
 }
@@ -149,8 +155,7 @@ export async function deleteProduct(formData: FormData) {
   );
   after(() => deleteUnusedImages(deleted.images));
 
-  revalidatePath("/dashboard/products");
-  revalidateStorefront();
+  expireProducts();
 
   redirect(withNotice("/dashboard/products", "product-deleted"));
 }
@@ -175,8 +180,7 @@ export async function createBanner(
     data: submission.value,
   });
 
-  revalidatePath("/dashboard/banner");
-  revalidateStorefront();
+  expireBanners();
 
   redirect(withNotice("/dashboard/banner", "banner-created"));
 }
@@ -194,8 +198,7 @@ export async function deleteBanner(formData: FormData) {
   );
   after(() => deleteUnusedImages([deleted.imageString]));
 
-  revalidatePath("/dashboard/banner");
-  revalidateStorefront();
+  expireBanners();
 
   redirect(withNotice("/dashboard/banner", "banner-deleted"));
 }
@@ -215,8 +218,7 @@ export async function toggleBannerActive(formData: FormData) {
     data: { isActive: !banner.isActive },
   });
 
-  revalidatePath("/dashboard/banner");
-  revalidateStorefront();
+  expireBanners();
   redirect(
     withNotice(
       "/dashboard/banner",
@@ -241,6 +243,7 @@ export async function updateOrderStatus(formData: FormData) {
     throw new Error(`Can't move an order from ${from.data} to ${to.data}`);
   }
 
+  const restocked: string[] = [];
   const applied = await prisma.$transaction(async (tx) => {
     const moved = await tx.order.updateMany({
       where: { id: orderId, status: from.data },
@@ -252,9 +255,10 @@ export async function updateOrderStatus(formData: FormData) {
     if (to.data === "cancelled") {
       const items = await tx.orderItem.findMany({
         where: { orderId, variantId: { not: null } },
-        select: { variantId: true, quantity: true },
+        select: { variantId: true, productId: true, quantity: true },
       });
       for (const item of items) {
+        if (item.productId) restocked.push(item.productId);
         await tx.productVariant.updateMany({
           where: { id: item.variantId! },
           data: { stock: { increment: item.quantity } },
@@ -264,8 +268,10 @@ export async function updateOrderStatus(formData: FormData) {
     return true;
   });
 
-  revalidatePath("/dashboard", "layout");
-  revalidateStorefront();
+  // Cancelling put stock back: refresh those product pages' size pickers.
+  for (const productId of new Set(restocked)) {
+    updateTag(TAGS.product(productId));
+  }
   redirect(
     withNotice(
       `/dashboard/orders/${orderId}`,

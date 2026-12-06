@@ -2,7 +2,7 @@ import { ImageSlider } from "@/components/storefront/ImageSlider";
 import { Breadcrumbs } from "@/components/storefront/Breadcrumbs";
 import { RelatedProducts } from "@/components/storefront/RelatedProducts";
 import prisma from "@/lib/db";
-import { CATEGORIES } from "@/lib/catalog";
+import { CATEGORIES, getProductBySlug, getPublishedSlugs } from "@/lib/catalog";
 import { notFound, permanentRedirect } from "next/navigation";
 import { AddToBagForm } from "@/components/storefront/AddToBagForm";
 import { bySize } from "@/lib/format";
@@ -10,24 +10,7 @@ import { Price } from "@/components/storefront/Price";
 
 async function getData(slug: string) {
   // Drafts and archived products are not public, even by direct link.
-  const data = await prisma.product.findFirst({
-    where: {
-      slug,
-      status: "published",
-    },
-    select: {
-      price: true,
-      compareAtPrice: true,
-      images: true,
-      description: true,
-      name: true,
-      id: true,
-      slug: true,
-      category: true,
-      variants: { select: { id: true, size: true, stock: true, color: true } },
-    },
-  });
-
+  const data = await getProductBySlug(slug);
   if (!data) {
     // Links from before slugs existed used the product id: send them on.
     const legacy = await prisma.product.findFirst({
@@ -37,8 +20,17 @@ async function getData(slug: string) {
     if (legacy) permanentRedirect(`/product/${legacy.slug}`);
     notFound();
   }
-
   return data;
+}
+
+/** Prerender every published product at build; new ones render on demand. */
+export async function generateStaticParams() {
+  const slugs = await getPublishedSlugs();
+  // Cache Components needs at least one param. With an empty catalog, build
+  // a placeholder (it renders the 404 page); real products render on demand.
+  return slugs.length > 0
+    ? slugs.map((slug) => ({ slug }))
+    : [{ slug: "no-products-yet" }];
 }
 
 export default async function ProductRoute({

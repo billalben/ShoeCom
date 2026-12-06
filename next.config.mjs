@@ -25,11 +25,19 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Storefront data is cached with "use cache" + tags (see lib/cache-tags.ts);
+  // session-dependent UI streams in behind Suspense.
+  cacheComponents: true,
+  partialPrefetching: true,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   images: {
-    unoptimized: true,
+    // Served as AVIF (WebP fallback) at the size each layout needs.
+    formats: ["image/avif", "image/webp"],
+    qualities: [75],
+    // Optimized images are content-addressed by URL; keep them a month.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       {
         protocol: "https",

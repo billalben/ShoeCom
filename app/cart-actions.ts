@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { z } from "zod";
 import prisma from "@/lib/db";
 import { requireUser } from "@/lib/session";
@@ -33,10 +33,12 @@ function findVariant(variantId: string) {
 
 const quantitySchema = z.coerce.number().int().min(0).max(MAX_PER_LINE);
 
+/**
+ * The bag and navbar badge aren't cached (they're per user and stream in on
+ * each request), so re-rendering the current page is enough.
+ */
 function revalidateBag() {
-  revalidatePath("/bag");
-  // Navbar badge.
-  revalidatePath("/", "layout");
+  refresh();
 }
 
 export async function addToBag(
