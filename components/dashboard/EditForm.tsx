@@ -32,6 +32,7 @@ import { useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod/v4";
 import { productSchema } from "@/lib/schemas";
 import { type $Enums } from "@/lib/generated/prisma/client";
+import { centsToDollarInput } from "@/lib/format";
 
 interface iAppProps {
   data: {
@@ -125,13 +126,16 @@ export function EditForm({ data }: iAppProps) {
               <p className="text-red-500">{fields.description.errors}</p>
             </div>
             <div className="flex flex-col gap-3">
-              <Label>Price</Label>
+              <Label>Price (USD)</Label>
               <Input
                 key={fields.price.key}
                 name={fields.price.name}
-                defaultValue={data.price}
+                defaultValue={centsToDollarInput(data.price)}
                 type="number"
-                placeholder="$55"
+                inputMode="decimal"
+                step="0.01"
+                min="0.01"
+                placeholder="129.99"
               />
               <p className="text-red-500">{fields.price.errors}</p>
             </div>
@@ -236,7 +240,12 @@ export function EditForm({ data }: iAppProps) {
             </div>
           </div>
         </CardContent>
-        <CardFooter>
+        <CardFooter className="flex flex-col items-start gap-3">
+          {form.errors ? (
+            <p role="alert" className="text-sm text-red-500">
+              {form.errors.join(" ")}
+            </p>
+          ) : null}
           <SubmitButton text="Edit Product" />
         </CardFooter>
       </Card>

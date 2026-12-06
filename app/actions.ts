@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { parseWithZod } from "@conform-to/zod/v4";
 import type { SubmissionResult } from "@conform-to/react";
 import { z } from "zod";
@@ -10,10 +10,45 @@ import { revalidatePath } from "next/cache";
 import { Cart } from "@/lib/types";
 import { redis } from "@/lib/redis";
 import { requireAdmin, requireUser } from "@/lib/session";
+import { Prisma } from "@/lib/generated/prisma/client";
+import { limitAdmin, limitCart, RateLimitError } from "@/lib/ratelimit";
 
 type ActionState = SubmissionResult | undefined;
 
-const idSchema = z.string().min(1, "Missing id");
+const idSchema = z.string().trim().min(1).max(100);
+
+/** A missing or malformed id means the record doesn't exist: show the 404. */
+function parseId(value: unknown): string {
+  const result = idSchema.safeParse(value);
+  if (!result.success) notFound();
+  return result.data;
+}
+
+/** Prisma throws P2025 when update/delete targets a row that's already gone. */
+async function orNotFound<T>(query: Promise<T>): Promise<T> {
+  try {
+    return await query;
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      notFound();
+    }
+    throw error;
+  }
+}
+
+/** Admin gate + write rate limit, shared by every dashboard mutation. */
+async function requireAdminWrite() {
+  const user = await requireAdmin();
+  if (!(await limitAdmin(user.id))) throw new RateLimitError();
+  return user;
+}
+
+const rateLimitedReply = (submission: {
+  reply: (o: { formErrors: string[] }) => SubmissionResult;
+}) => submission.reply({ formErrors: [new RateLimitError().message] });
 
 function revalidateStorefront() {
   // Product and banner changes are visible on every storefront route.
@@ -24,7 +59,7 @@ export async function createProduct(
   _prevState: ActionState,
   formData: FormData,
 ) {
-  await requireAdmin();
+  const user = await requireAdmin();
 
   const submission = parseWithZod(formData, {
     schema: productSchema,
@@ -33,6 +68,8 @@ export async function createProduct(
   if (submission.status !== "success") {
     return submission.reply();
   }
+
+  if (!(await limitAdmin(user.id))) return rateLimitedReply(submission);
 
   await prisma.product.create({
     data: {
@@ -53,7 +90,7 @@ export async function createProduct(
 }
 
 export async function editProduct(_prevState: ActionState, formData: FormData) {
-  await requireAdmin();
+  const user = await requireAdmin();
 
   const submission = parseWithZod(formData, {
     schema: productSchema,
@@ -63,22 +100,26 @@ export async function editProduct(_prevState: ActionState, formData: FormData) {
     return submission.reply();
   }
 
-  const productId = idSchema.parse(formData.get("productId"));
+  if (!(await limitAdmin(user.id))) return rateLimitedReply(submission);
 
-  await prisma.product.update({
-    where: {
-      id: productId,
-    },
-    data: {
-      name: submission.value.name,
-      description: submission.value.description,
-      category: submission.value.category,
-      price: submission.value.price,
-      isFeatured: submission.value.isFeatured,
-      status: submission.value.status,
-      images: submission.value.images,
-    },
-  });
+  const productId = parseId(formData.get("productId"));
+
+  await orNotFound(
+    prisma.product.update({
+      where: {
+        id: productId,
+      },
+      data: {
+        name: submission.value.name,
+        description: submission.value.description,
+        category: submission.value.category,
+        price: submission.value.price,
+        isFeatured: submission.value.isFeatured,
+        status: submission.value.status,
+        images: submission.value.images,
+      },
+    }),
+  );
 
   revalidatePath("/dashboard/products");
   revalidateStorefront();
@@ -87,15 +128,11 @@ export async function editProduct(_prevState: ActionState, formData: FormData) {
 }
 
 export async function deleteProduct(formData: FormData) {
-  await requireAdmin();
+  await requireAdminWrite();
 
-  const productId = idSchema.parse(formData.get("productId"));
+  const productId = parseId(formData.get("productId"));
 
-  await prisma.product.delete({
-    where: {
-      id: productId,
-    },
-  });
+  await orNotFound(prisma.product.delete({ where: { id: productId } }));
 
   revalidatePath("/dashboard/products");
   revalidateStorefront();
@@ -107,7 +144,7 @@ export async function createBanner(
   _prevState: ActionState,
   formData: FormData,
 ) {
-  await requireAdmin();
+  const user = await requireAdmin();
 
   const submission = parseWithZod(formData, {
     schema: bannerSchema,
@@ -116,6 +153,8 @@ export async function createBanner(
   if (submission.status !== "success") {
     return submission.reply();
   }
+
+  if (!(await limitAdmin(user.id))) return rateLimitedReply(submission);
 
   await prisma.banner.create({
     data: {
@@ -131,15 +170,11 @@ export async function createBanner(
 }
 
 export async function deleteBanner(formData: FormData) {
-  await requireAdmin();
+  await requireAdminWrite();
 
-  const bannerId = idSchema.parse(formData.get("bannerId"));
+  const bannerId = parseId(formData.get("bannerId"));
 
-  await prisma.banner.delete({
-    where: {
-      id: bannerId,
-    },
-  });
+  await orNotFound(prisma.banner.delete({ where: { id: bannerId } }));
 
   revalidatePath("/dashboard/banner");
   revalidateStorefront();
@@ -148,12 +183,13 @@ export async function deleteBanner(formData: FormData) {
 }
 
 export async function addItem(productId: string) {
-  const id = idSchema.parse(productId);
+  const id = parseId(productId);
   const user = await requireUser(`/product/${id}`);
+  if (!(await limitCart(user.id))) throw new RateLimitError();
 
   let cart: Cart | null = await redis.get(`cart-${user.id}`);
 
-  const selectedProduct = await prisma.product.findUnique({
+  const selectedProduct = await prisma.product.findFirst({
     select: {
       id: true,
       name: true,
@@ -162,12 +198,12 @@ export async function addItem(productId: string) {
     },
     where: {
       id,
+      status: "published",
     },
   });
 
-  if (!selectedProduct) {
-    throw new Error("Product not found");
-  }
+  // Unpublished or missing products can't be added to the bag.
+  if (!selectedProduct) notFound();
 
   if (!cart) {
     cart = {
@@ -205,8 +241,9 @@ export async function addItem(productId: string) {
 
 export async function deleteItem(formData: FormData) {
   const user = await requireUser("/bag");
+  if (!(await limitCart(user.id))) throw new RateLimitError();
 
-  const productId = idSchema.parse(formData.get("productId"));
+  const productId = parseId(formData.get("productId"));
 
   const cart: Cart | null = await redis.get(`cart-${user.id}`);
 

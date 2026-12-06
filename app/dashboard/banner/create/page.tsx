@@ -101,7 +101,12 @@ export default function CreateBannerRoute() {
             </div>
           </div>
         </CardContent>
-        <CardFooter>
+        <CardFooter className="flex flex-col items-start gap-3">
+          {form.errors ? (
+            <p role="alert" className="text-sm text-red-500">
+              {form.errors.join(" ")}
+            </p>
+          ) : null}
           <SubmitButton text="Create Banner" />
         </CardFooter>
       </Card>

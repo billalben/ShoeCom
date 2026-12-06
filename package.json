@@ -31,6 +31,7 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "^7.10.1",
     "@uploadthing/react": "^7.3.3",
+    "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.39.0",
     "better-auth": "^1.7.29",
     "class-variance-authority": "^0.7.1",
