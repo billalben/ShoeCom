@@ -151,12 +151,23 @@ enum OrderStatus {
 }
 
 model Order {
-  id       String      @id @default(uuid())
-  status   OrderStatus @default(pending)
-  amount   Int // order total in integer cents
-  currency String      @default("USD")
-  user     User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  userId   String?
+  id          String      @id @default(uuid())
+  /// Customer-facing order number, shown as SC-000123.
+  orderNumber Int         @unique @default(autoincrement())
+  status      OrderStatus @default(pending)
+  amount      Int // order total in integer cents (subtotal + shipping + tax)
+  subtotal    Int         @default(0) // integer cents
+  shipping    Int         @default(0) // integer cents
+  tax         Int         @default(0) // integer cents
+  currency    String      @default("USD")
+
+  /// One per checkout page load; a resubmitted form finds the same order.
+  idempotencyKey String? @unique
+
+  contactEmail String?
+  contactPhone String?
+  user         User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId       String?
 
   // Shipping address, captured at checkout (Phase 3); null on legacy orders.
   shippingName       String?
