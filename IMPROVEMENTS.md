@@ -174,26 +174,26 @@ Checks run during the initial audit:
 
 ### Tasks
 
-- [ ] ~~Create `lib/auth.ts` with `getCurrentUser()` and `requireAdmin()`~~ → done in Phase 1a (`lib/session.ts`, role-based).
-- [ ] Replace every inline admin check (`app/actions.ts`, `app/dashboard/layout.tsx`, `app/api/uploadthing/core.ts`).
-- [ ] Filter product reads by `status: published` on the product detail page; return `notFound()` for other statuses.
-- [ ] Reject adding non-published products to the cart.
-- [ ] Standardize money as integer cents; add `lib/format.ts` with `formatCurrency(cents)` and use it everywhere.
-- [ ] Fix the admin price input to accept dollars and convert to cents (or clearly label the field as cents).
-- [ ] ~~Harden `app/api/auth/creation/route.ts`~~ → route is deleted in Phase 1a.
-- [ ] Add an image URL allowlist (UploadThing hosts only) to `productSchema` and `bannerSchema`.
-- [ ] Fix the bag empty-state positioning with flex centering.
-- [ ] Add security headers in `next.config.mjs` or `proxy.ts`: HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame protection; set `poweredByHeader: false`.
-- [ ] Add rate limiting with `@upstash/ratelimit` for cart mutations and admin writes.
+- [x] ~~Create `lib/auth.ts` with `getCurrentUser()` and `requireAdmin()`~~ → done in Phase 1a (`lib/session.ts`, role-based).
+- [x] Replace every inline admin check (`app/actions.ts`, `app/dashboard/layout.tsx`, `app/api/uploadthing/core.ts`).
+- [x] Filter product reads by `status: published` on the product detail page; return `notFound()` for other statuses.
+- [x] Reject adding non-published products to the cart.
+- [x] Standardize money as integer cents; add `lib/format.ts` with `formatCurrency(cents)` and use it everywhere.
+- [x] Fix the admin price input to accept dollars and convert to cents (or clearly label the field as cents).
+- [x] ~~Harden `app/api/auth/creation/route.ts`~~ → route is deleted in Phase 1a.
+- [x] Add an image URL allowlist (UploadThing hosts only) to `productSchema` and `bannerSchema`.
+- [x] Fix the bag empty-state positioning with flex centering.
+- [x] Add security headers in `next.config.mjs` or `proxy.ts`: HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame protection; set `poweredByHeader: false`.
+- [x] Add rate limiting with `@upstash/ratelimit` for cart mutations and admin writes.
 - [x] Resolve the `effect` advisory (upgrade `uploadthing`, or add a pnpm override to `>=3.20.0`).
-- [ ] Handle Prisma `P2025` and Zod parse failures in actions with typed form errors or `notFound()` instead of 500s.
-- [ ] Add `error.tsx`, `global-error.tsx`, and `not-found.tsx` for storefront and dashboard.
-- [ ] Remove `console.log` from UploadThing handlers and replace with a small logger.
+- [x] Handle Prisma `P2025` and Zod parse failures in actions with typed form errors or `notFound()` instead of 500s.
+- [x] Add `error.tsx`, `global-error.tsx`, and `not-found.tsx` for storefront and dashboard.
+- [x] Remove `console.log` from UploadThing handlers (removed; a structured logger is left for Phase 8 observability).
 
 ### Acceptance criteria
 
 - A draft product returns 404 and cannot be added to the cart.
-- Missing `ADMIN_USER_DASHBOARD` denies dashboard and mutation access.
+- A non-admin (or missing role) denies dashboard and mutation access.
 - All prices render consistently as currency (for example `$129.99`).
 - `pnpm audit --prod` reports no high/critical issues.
 - Security headers are present on responses.
@@ -417,18 +417,18 @@ Checks run during the initial audit:
 
 ## Phase status
 
-| Phase                      | Status      | Started    | Completed  | Notes                                                      |
-| -------------------------- | ----------- | ---------- | ---------- | ---------------------------------------------------------- |
-| 0 — Guardrails             | Done        | 2026-12-06 | 2026-12-06 | CI added; first green run pending on PR                    |
-| 1a — Better Auth           | Done        | 2026-12-06 | 2026-12-06 | Verified in the browser; also fixed Base UI dropdown crash |
-| 1 — Security & correctness | Not started |            |            |                                                            |
-| 2 — Data model             | Not started |            |            |                                                            |
-| 3 — Commerce core          | Not started |            |            |                                                            |
-| 4 — Storefront UX          | Not started |            |            |                                                            |
-| 5 — Admin UX               | Not started |            |            |                                                            |
-| 6 — Performance & caching  | Not started |            |            |                                                            |
-| 7 — SEO & accessibility    | Not started |            |            |                                                            |
-| 8 — Quality & operations   | Not started |            |            |                                                            |
+| Phase                      | Status      | Started    | Completed  | Notes                                                            |
+| -------------------------- | ----------- | ---------- | ---------- | ---------------------------------------------------------------- |
+| 0 — Guardrails             | Done        | 2026-12-06 | 2026-12-06 | CI added; first green run pending on PR                          |
+| 1a — Better Auth           | Done        | 2026-12-06 | 2026-12-06 | Verified in the browser; also fixed Base UI dropdown crash       |
+| 1 — Security & correctness | Done        | 2026-12-06 | 2026-12-06 | Prices migrated to cents on Neon; admin forms not browser-tested |
+| 2 — Data model             | Not started |            |            |                                                                  |
+| 3 — Commerce core          | Not started |            |            |                                                                  |
+| 4 — Storefront UX          | Not started |            |            |                                                                  |
+| 5 — Admin UX               | Not started |            |            |                                                                  |
+| 6 — Performance & caching  | Not started |            |            |                                                                  |
+| 7 — SEO & accessibility    | Not started |            |            |                                                                  |
+| 8 — Quality & operations   | Not started |            |            |                                                                  |
 
 ---
 
@@ -446,8 +446,9 @@ Checks run during the initial audit:
 
 ## Progress log
 
-| Date       | Phase | Work                                                                                                                                                                          | Result                                                                                                                                                                                                                                                                                                       |
-| ---------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-10-25 | Audit | Initial static review, lint, typecheck, audit                                                                                                                                 | 3 lint warnings, 1 high advisory, no tests/CI                                                                                                                                                                                                                                                                |
-| 2026-12-06 | 0     | Re-audit, dependency patches, hygiene, env validation, CI, Prettier                                                                                                           | Audit had grown to 13 advisories (1 critical: cross-spawn; high: effect; moderate: next 16.4.4). Patched via next 16.4.5 + pnpm overrides; `pnpm audit --prod` clean, 2 moderate dev-only (minimatch). lint/typecheck/format/build pass                                                                      |
-| 2026-12-06 | 1a    | Replaced Kinde with Better Auth; migration applied to Neon (baselined `0_init`, dropped Kinde test users); fixed dropdown `MenuGroupContext` crash from the Base UI migration | Build passes. Browser-tested: proxy redirect, sign-up validation, unverified sign-in blocked, email verification, customer denied `/dashboard`, `role` not settable via API, `admin:promote`, sign-out, forgot/reset password, `next` redirect, `//` open-redirect blocked, sign-in rate limit (429 after 5) |
+| Date       | Phase | Work                                                                                                                                                                                                                                                                                                                                                           | Result                                                                                                                                                                                                                                                                                                       |
+| ---------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-10-25 | Audit | Initial static review, lint, typecheck, audit                                                                                                                                                                                                                                                                                                                  | 3 lint warnings, 1 high advisory, no tests/CI                                                                                                                                                                                                                                                                |
+| 2026-12-06 | 0     | Re-audit, dependency patches, hygiene, env validation, CI, Prettier                                                                                                                                                                                                                                                                                            | Audit had grown to 13 advisories (1 critical: cross-spawn; high: effect; moderate: next 16.4.4). Patched via next 16.4.5 + pnpm overrides; `pnpm audit --prod` clean, 2 moderate dev-only (minimatch). lint/typecheck/format/build pass                                                                      |
+| 2026-12-06 | 1a    | Replaced Kinde with Better Auth; migration applied to Neon (baselined `0_init`, dropped Kinde test users); fixed dropdown `MenuGroupContext` crash from the Base UI migration                                                                                                                                                                                  | Build passes. Browser-tested: proxy redirect, sign-up validation, unverified sign-in blocked, email verification, customer denied `/dashboard`, `role` not settable via API, `admin:promote`, sign-out, forgot/reset password, `next` redirect, `//` open-redirect blocked, sign-in rate limit (429 after 5) |
+| 2026-12-06 | 1     | Draft/archived hidden; prices in cents (`formatCurrency`, migration `20261206150000_product_price_cents` applied); security headers; error/404/global-error pages; safe id parsing + P2025 → 404; delete-page existence checks; UploadThing URL allowlist; upload logs removed; Upstash rate limits (30/min) on cart and admin writes; bag empty state centred | lint/typecheck/build pass. Checked: headers on `/`, prices render `$210.00`, draft product 404s and leaves the catalog, unknown product/route show 404 page, allowlist rejects non-UploadThing/`http:` URLs and all 22 stored URLs pass. Admin forms and rate-limit responses not exercised in the browser   |
