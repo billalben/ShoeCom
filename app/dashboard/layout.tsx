@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { CircleUser, MenuIcon } from "lucide-react";
+import { Suspense } from "react";
+import { ActionNotice } from "@/components/dashboard/ActionNotice";
 
 export default async function DashboardLayout({
   children,
@@ -42,6 +44,7 @@ export default async function DashboardLayout({
                 className="shrink-0 md:hidden"
                 variant="outline"
                 size="icon"
+                aria-label="Open dashboard menu"
               />
             }
           >
@@ -65,6 +68,7 @@ export default async function DashboardLayout({
                 variant="secondary"
                 size="icon"
                 className="rounded-full"
+                aria-label="Account menu"
               />
             }
           >
@@ -82,6 +86,9 @@ export default async function DashboardLayout({
         </DropdownMenu>
       </header>
       <main className="my-5">{children}</main>
+      <Suspense fallback={null}>
+        <ActionNotice />
+      </Suspense>
     </div>
   );
 }

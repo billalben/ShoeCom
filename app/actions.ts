@@ -18,6 +18,9 @@ import {
 import { uniqueProductSlug } from "@/lib/slug";
 import { z } from "zod";
 import { ORDER_TRANSITIONS } from "@/lib/order-status";
+import { after } from "next/server";
+import { withNotice } from "@/lib/notices";
+import { deleteUnusedImages } from "@/lib/uploadthing-server";
 
 const orderStatusSchema = z.enum(["pending", "paid", "fulfilled", "cancelled"]);
 
@@ -62,7 +65,7 @@ export async function createProduct(
   revalidatePath("/dashboard/products");
   revalidateStorefront();
 
-  redirect("/dashboard/products");
+  redirect(withNotice("/dashboard/products", "product-created"));
 }
 
 export async function editProduct(_prevState: ActionState, formData: FormData) {
@@ -82,6 +85,11 @@ export async function editProduct(_prevState: ActionState, formData: FormData) {
 
   const { variants, ...product } = submission.value;
   const sizes = variants.map((variant) => variant.size);
+  const before = await prisma.product.findUnique({
+    where: { id: productId },
+    select: { images: true },
+  });
+  if (!before) notFound();
 
   try {
     // Slug stays as created so existing links keep working. Sizes are synced:
@@ -117,10 +125,15 @@ export async function editProduct(_prevState: ActionState, formData: FormData) {
     });
   }
 
+  const removed = before.images.filter(
+    (image) => !product.images.includes(image),
+  );
+  after(() => deleteUnusedImages(removed));
+
   revalidatePath("/dashboard/products");
   revalidateStorefront();
 
-  redirect("/dashboard/products");
+  redirect(withNotice("/dashboard/products", "product-updated"));
 }
 
 export async function deleteProduct(formData: FormData) {
@@ -128,12 +141,18 @@ export async function deleteProduct(formData: FormData) {
 
   const productId = parseId(formData.get("productId"));
 
-  await orNotFound(prisma.product.delete({ where: { id: productId } }));
+  const deleted = await orNotFound(
+    prisma.product.delete({
+      where: { id: productId },
+      select: { images: true },
+    }),
+  );
+  after(() => deleteUnusedImages(deleted.images));
 
   revalidatePath("/dashboard/products");
   revalidateStorefront();
 
-  redirect("/dashboard/products");
+  redirect(withNotice("/dashboard/products", "product-deleted"));
 }
 
 export async function createBanner(
@@ -159,7 +178,7 @@ export async function createBanner(
   revalidatePath("/dashboard/banner");
   revalidateStorefront();
 
-  redirect("/dashboard/banner");
+  redirect(withNotice("/dashboard/banner", "banner-created"));
 }
 
 export async function deleteBanner(formData: FormData) {
@@ -167,12 +186,18 @@ export async function deleteBanner(formData: FormData) {
 
   const bannerId = parseId(formData.get("bannerId"));
 
-  await orNotFound(prisma.banner.delete({ where: { id: bannerId } }));
+  const deleted = await orNotFound(
+    prisma.banner.delete({
+      where: { id: bannerId },
+      select: { imageString: true },
+    }),
+  );
+  after(() => deleteUnusedImages([deleted.imageString]));
 
   revalidatePath("/dashboard/banner");
   revalidateStorefront();
 
-  redirect("/dashboard/banner");
+  redirect(withNotice("/dashboard/banner", "banner-deleted"));
 }
 
 export async function toggleBannerActive(formData: FormData) {
@@ -192,6 +217,12 @@ export async function toggleBannerActive(formData: FormData) {
 
   revalidatePath("/dashboard/banner");
   revalidateStorefront();
+  redirect(
+    withNotice(
+      "/dashboard/banner",
+      banner.isActive ? "banner-hidden" : "banner-shown",
+    ),
+  );
 }
 
 /**
@@ -210,13 +241,13 @@ export async function updateOrderStatus(formData: FormData) {
     throw new Error(`Can't move an order from ${from.data} to ${to.data}`);
   }
 
-  await prisma.$transaction(async (tx) => {
+  const applied = await prisma.$transaction(async (tx) => {
     const moved = await tx.order.updateMany({
       where: { id: orderId, status: from.data },
       data: { status: to.data },
     });
     // Already changed by someone else (or gone): leave it as it is.
-    if (moved.count !== 1) return;
+    if (moved.count !== 1) return false;
 
     if (to.data === "cancelled") {
       const items = await tx.orderItem.findMany({
@@ -230,8 +261,15 @@ export async function updateOrderStatus(formData: FormData) {
         });
       }
     }
+    return true;
   });
 
   revalidatePath("/dashboard", "layout");
   revalidateStorefront();
+  redirect(
+    withNotice(
+      `/dashboard/orders/${orderId}`,
+      applied ? "order-updated" : "order-stale",
+    ),
+  );
 }
