@@ -23,34 +23,45 @@ interface iAppProps {
   };
 }
 
-export function ProductCard({ item }: iAppProps) {
+export function ProductCard({
+  item,
+  priority = false,
+}: iAppProps & { priority?: boolean }) {
   return (
     <div className="rounded-lg border">
       <Carousel className="mx-auto w-full">
         <CarouselContent>
-          {item.images.map((item, index) => (
+          {item.images.map((image, index) => (
             <CarouselItem key={index}>
               <div className="relative h-60 sm:h-72 md:h-80">
                 <Image
-                  src={item}
-                  alt="Product Image"
+                  src={image}
+                  alt={`${item.name}, photo ${index + 1} of ${item.images.length}`}
                   fill
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  priority={priority && index === 0}
                   className="h-full w-full rounded-lg object-cover object-center"
                 />
               </div>
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="ml-16" />
-        <CarouselNext className="mr-16" />
+        <CarouselPrevious
+          className="ml-16"
+          aria-label={`Previous photo of ${item.name}`}
+        />
+        <CarouselNext
+          className="mr-16"
+          aria-label={`Next photo of ${item.name}`}
+        />
       </Carousel>
 
       <div className="border-t p-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold">{item.name}</h1>
-          <h3 className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary ring-1 ring-primary/10 ring-inset">
+          <h2 className="text-xl font-semibold">{item.name}</h2>
+          <p className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary ring-1 ring-primary/10 ring-inset">
             <Price price={item.price} compareAtPrice={item.compareAtPrice} />
-          </h3>
+          </p>
         </div>
         <p
           className="my-5 line-clamp-2 text-sm text-gray-600"
@@ -63,7 +74,7 @@ export function ProductCard({ item }: iAppProps) {
           href={`/product/${item.slug}`}
           className={buttonVariants({ className: "w-full" })}
         >
-          Learn More!
+          View details<span className="sr-only">: {item.name}</span>
         </Link>
       </div>
     </div>
