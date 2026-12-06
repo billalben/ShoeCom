@@ -16,7 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm lint && pnpm typecheck",
-    "test": "echo \"No tests yet (see IMPROVEMENTS.md Phase 8)\" && exit 0",
+    "test": "echo \"No tests yet\" && exit 0",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
