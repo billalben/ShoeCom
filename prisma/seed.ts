@@ -12,6 +12,7 @@
  * Run with `pnpm db:seed`.
  */
 import "dotenv/config";
+import { computeTotals } from "../lib/pricing";
 import { randomUUID } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword } from "better-auth/crypto";
@@ -225,12 +226,17 @@ async function seedUsersAndOrders(password: string) {
     const variant = product.variants[day % product.variants.length];
     const quantity = (day % 2) + 1;
     const lineTotal = product.price * quantity;
+    const totals = computeTotals(lineTotal);
 
     await prisma.order.create({
       data: {
         userId: customer.id,
         status: statuses[day % statuses.length],
-        amount: lineTotal,
+        amount: totals.total,
+        subtotal: totals.subtotal,
+        shipping: totals.shipping,
+        tax: totals.tax,
+        contactEmail: customer.email,
         createdAt: new Date(Date.now() - day * 24 * 60 * 60 * 1000),
         shippingName: customer.name,
         shippingLine1: "1 Market Street",
