@@ -47,7 +47,13 @@ function jsonArray<T extends z.ZodType>(item: T, invalidMessage: string) {
 const imageUrls = jsonArray(
   z.string().refine(isAllowedImageUrl),
   "Invalid image URL",
-).refine((images) => images.length > 0, "At least one image is required");
+)
+  .refine((images) => images.length > 0, "At least one image is required")
+  .refine((images) => images.length <= 10, "No more than 10 images")
+  .refine(
+    (images) => new Set(images).size === images.length,
+    "The same image is listed twice",
+  );
 
 export const SIZE_MAX_LENGTH = 10;
 

@@ -1,4 +1,4 @@
-import { EditForm } from "@/components/dashboard/EditForm";
+import { ProductForm } from "@/components/dashboard/ProductForm";
 import prisma from "@/lib/db";
 import { notFound } from "next/navigation";
 import { bySize } from "@/lib/format";
@@ -27,5 +27,5 @@ export default async function EditRoute({
 }) {
   const { id } = await params;
   const data = await getData(id);
-  return <EditForm data={data} />;
+  return <ProductForm product={data} />;
 }

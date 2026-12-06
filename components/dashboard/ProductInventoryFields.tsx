@@ -6,9 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SIZE_MAX_LENGTH } from "@/lib/schemas";
+import {
+  controlProps,
+  FieldError,
+  FieldHint,
+  type FieldMeta,
+} from "@/components/dashboard/FormField";
 
-/** The subset of a Conform field's metadata these inputs need. */
-type Field = { name: string; key?: string; errors?: string[] };
+type Field = FieldMeta & { key?: string };
 
 type SizeRow = { size: string; stock: number | string };
 
@@ -45,25 +50,23 @@ export function ProductInventoryFields({
     <>
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="flex flex-col gap-3">
-          <Label htmlFor="product-sku">SKU (optional)</Label>
+          <Label htmlFor={fields.sku.id}>SKU (optional)</Label>
           <Input
-            id="product-sku"
+            {...controlProps(fields.sku)}
             key={fields.sku.key}
-            name={fields.sku.name}
             defaultValue={defaults?.sku}
             placeholder="NK-AMP-001"
             autoCapitalize="characters"
           />
-          <p className="text-red-500">{fields.sku.errors}</p>
+          <FieldError field={fields.sku} />
         </div>
         <div className="flex flex-col gap-3">
-          <Label htmlFor="product-compare-at">
+          <Label htmlFor={fields.compareAtPrice.id}>
             Compare-at price (USD, optional)
           </Label>
           <Input
-            id="product-compare-at"
+            {...controlProps(fields.compareAtPrice, { hint: true })}
             key={fields.compareAtPrice.key}
-            name={fields.compareAtPrice.name}
             defaultValue={defaults?.compareAtPrice}
             type="number"
             inputMode="decimal"
@@ -71,14 +74,19 @@ export function ProductInventoryFields({
             min="0.01"
             placeholder="159.99"
           />
-          <p className="text-sm text-muted-foreground">
+          <FieldHint field={fields.compareAtPrice}>
             Shown struck through when higher than the price.
-          </p>
-          <p className="text-red-500">{fields.compareAtPrice.errors}</p>
+          </FieldHint>
+          <FieldError field={fields.compareAtPrice} />
         </div>
       </div>
 
-      <fieldset className="flex flex-col gap-3">
+      <fieldset
+        className="flex flex-col gap-3"
+        aria-describedby={
+          fields.variants.errors ? fields.variants.errorId : undefined
+        }
+      >
         <legend className="mb-3 text-sm font-medium">Sizes and stock</legend>
         <input
           type="hidden"
@@ -144,7 +152,7 @@ export function ProductInventoryFields({
             Add US 7–12
           </Button>
         </div>
-        <p className="text-red-500">{fields.variants.errors}</p>
+        <FieldError field={fields.variants} />
       </fieldset>
     </>
   );

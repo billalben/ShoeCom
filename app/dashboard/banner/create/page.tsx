@@ -4,7 +4,7 @@ import { createBanner } from "@/app/actions";
 import { SubmitButton } from "@/components/SubmitButtons";
 import { UploadDropzone } from "@/lib/uploadthing";
 import { bannerSchema } from "@/lib/schemas";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -16,16 +16,22 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import {
+  controlProps,
+  FieldError,
+  FieldHint,
+  FormErrors,
+} from "@/components/dashboard/FormField";
 import { useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod/v4";
 import { ChevronLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { toast } from "sonner";
 
 export default function CreateBannerRoute() {
-  const [image, setImages] = useState<string | undefined>(undefined);
+  const [image, setImage] = useState<string | undefined>(undefined);
   const [lastResult, action] = useActionState(createBanner, undefined);
 
   const [form, fields] = useForm({
@@ -40,11 +46,12 @@ export default function CreateBannerRoute() {
   });
 
   return (
-    <form id={form.id} onSubmit={form.onSubmit} action={action}>
+    <form id={form.id} onSubmit={form.onSubmit} action={action} noValidate>
       <div className="flex items-center gap-x-4">
         <Link
           href="/dashboard/banner"
           className={buttonVariants({ variant: "outline", size: "icon" })}
+          aria-label="Back to banners"
         >
           <ChevronLeft className="h-4 w-4" />
         </Link>
@@ -53,41 +60,44 @@ export default function CreateBannerRoute() {
 
       <Card className="mt-5">
         <CardHeader>
-          <CardTitle>Banner Details</CardTitle>
-          <CardDescription>Create your banner right here</CardDescription>
+          <CardTitle>Banner details</CardTitle>
+          <CardDescription>
+            Banners rotate at the top of the homepage.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col gap-y-6">
             <div className="flex flex-col gap-3">
-              <Label>Name</Label>
+              <Label htmlFor={fields.title.id}>Title</Label>
               <Input
-                name={fields.title.name}
+                {...controlProps(fields.title)}
                 key={fields.title.key}
                 defaultValue={fields.title.initialValue}
                 type="text"
-                placeholder="Create title for Banner"
+                placeholder="Summer sale"
               />
-              <p className="text-red-500">{fields.title.errors}</p>
+              <FieldError field={fields.title} />
             </div>
 
             <div className="flex flex-col gap-3">
-              <Label htmlFor="banner-link">Link (optional)</Label>
+              <Label htmlFor={fields.linkUrl.id}>Link (optional)</Label>
               <Input
-                id="banner-link"
-                name={fields.linkUrl.name}
+                {...controlProps(fields.linkUrl, { hint: true })}
                 key={fields.linkUrl.key}
                 defaultValue={fields.linkUrl.initialValue as string | undefined}
                 placeholder="/products/men"
               />
-              <p className="text-red-500">{fields.linkUrl.errors}</p>
+              <FieldHint field={fields.linkUrl}>
+                A page in this store, such as /products/men.
+              </FieldHint>
+              <FieldError field={fields.linkUrl} />
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2">
               <div className="flex flex-col gap-3">
-                <Label htmlFor="banner-sort">Sort order</Label>
+                <Label htmlFor={fields.sortOrder.id}>Sort order</Label>
                 <Input
-                  id="banner-sort"
-                  name={fields.sortOrder.name}
+                  {...controlProps(fields.sortOrder, { hint: true })}
                   key={fields.sortOrder.key}
                   defaultValue={
                     (fields.sortOrder.initialValue as string | undefined) ?? "0"
@@ -96,25 +106,33 @@ export default function CreateBannerRoute() {
                   min="0"
                   step="1"
                 />
-                <p className="text-sm text-muted-foreground">
+                <FieldHint field={fields.sortOrder}>
                   Lower numbers show first.
-                </p>
-                <p className="text-red-500">{fields.sortOrder.errors}</p>
+                </FieldHint>
+                <FieldError field={fields.sortOrder} />
               </div>
               <div className="flex flex-col gap-3">
-                <Label htmlFor="banner-active">Show on homepage</Label>
+                <Label htmlFor={fields.isActive.id}>Show on homepage</Label>
                 <Switch
-                  id="banner-active"
-                  name={fields.isActive.name}
+                  {...controlProps(fields.isActive)}
                   key={fields.isActive.key}
-                  defaultChecked
+                  defaultChecked={
+                    lastResult ? fields.isActive.initialValue === "on" : true
+                  }
                 />
-                <p className="text-red-500">{fields.isActive.errors}</p>
+                <FieldError field={fields.isActive} />
               </div>
             </div>
 
-            <div className="flex flex-col gap-3">
-              <Label>Image</Label>
+            <fieldset
+              className="flex flex-col gap-3"
+              aria-describedby={
+                fields.imageString.errors
+                  ? fields.imageString.errorId
+                  : undefined
+              }
+            >
+              <legend className="mb-3 text-sm font-medium">Image</legend>
               <input
                 type="hidden"
                 value={image ?? ""}
@@ -122,35 +140,42 @@ export default function CreateBannerRoute() {
                 name={fields.imageString.name}
               />
               {image !== undefined ? (
-                <Image
-                  src={image}
-                  alt="Product Image"
-                  width={200}
-                  height={200}
-                  className="h-[200px] w-[200px] rounded-lg border object-cover"
-                />
+                <div className="flex flex-col items-start gap-2">
+                  <Image
+                    src={image}
+                    alt="Banner image preview"
+                    width={200}
+                    height={200}
+                    className="h-[200px] w-[200px] rounded-lg border object-cover"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setImage(undefined)}
+                  >
+                    Replace image
+                  </Button>
+                </div>
               ) : (
                 <UploadDropzone
                   onClientUploadComplete={(res) => {
-                    setImages(res[0].ufsUrl);
+                    setImage(res[0].ufsUrl);
+                    toast.success("Image uploaded.");
                   }}
-                  onUploadError={() => {
-                    alert("Something went wrong");
+                  onUploadError={(error) => {
+                    toast.error(`Upload failed: ${error.message}`);
                   }}
                   endpoint="bannerImageRoute"
                 />
               )}
 
-              <p className="text-red-500">{fields.imageString.errors}</p>
-            </div>
+              <FieldError field={fields.imageString} />
+            </fieldset>
           </div>
         </CardContent>
         <CardFooter className="flex flex-col items-start gap-3">
-          {form.errors ? (
-            <p role="alert" className="text-sm text-red-500">
-              {form.errors.join(" ")}
-            </p>
-          ) : null}
+          <FormErrors errors={form.errors} />
           <SubmitButton text="Create Banner" />
         </CardFooter>
       </Card>
