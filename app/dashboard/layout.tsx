@@ -22,6 +22,16 @@ import { Button } from "@/components/ui/button";
 import { CircleUser, MenuIcon } from "lucide-react";
 import { Suspense } from "react";
 import { ActionNotice } from "@/components/dashboard/ActionNotice";
+import { NextSSRPlugin } from "@uploadthing/react/next-ssr-plugin";
+import { extractRouterConfig } from "uploadthing/server";
+import { ourFileRouter } from "@/app/api/uploadthing/core";
+
+/**
+ * The admin check runs before anything renders: a blocking auth gate is what
+ * we want here, so this segment opts out of instant-navigation validation.
+ * Every dashboard page is per-request anyway (nothing here is cached).
+ */
+export const instant = false;
 
 export default async function DashboardLayout({
   children,
@@ -85,6 +95,8 @@ export default async function DashboardLayout({
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
+      {/* Upload routes are admin-only, so their config ships only here. */}
+      <NextSSRPlugin routerConfig={extractRouterConfig(ourFileRouter)} />
       <main className="my-5">{children}</main>
       <Suspense fallback={null}>
         <ActionNotice />

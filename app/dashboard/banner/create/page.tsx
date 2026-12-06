@@ -2,7 +2,7 @@
 
 import { createBanner } from "@/app/actions";
 import { SubmitButton } from "@/components/SubmitButtons";
-import { UploadDropzone } from "@/lib/uploadthing";
+import { UploadDropzone } from "@/components/dashboard/LazyUploadDropzone";
 import { bannerSchema } from "@/lib/schemas";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {

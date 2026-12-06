@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, XIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { UploadDropzone } from "@/lib/uploadthing";
+import { UploadDropzone } from "@/components/dashboard/LazyUploadDropzone";
 
 export const MAX_PRODUCT_IMAGES = 10;
 

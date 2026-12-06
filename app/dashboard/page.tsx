@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import {
   Card,
   CardContent,
@@ -15,7 +16,7 @@ import {
   RecentSales,
   RecentSalesSkeleton,
 } from "@/components/dashboard/RecentSales";
-import { Chart } from "@/components/dashboard/Chart";
+import { LazyChart } from "@/components/dashboard/LazyChart";
 import prisma from "@/lib/db";
 
 const DAYS = 7;
@@ -26,6 +27,8 @@ const DAYS = 7;
  * matches `REVENUE_STATUSES` (inlined: enum values can't be bound as text).
  */
 async function getRevenueByDay() {
+  // Live data, computed per request (marks this as dynamic before the clock).
+  await connection();
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
   const since = new Date(today);
@@ -66,7 +69,7 @@ async function RevenueChart() {
       No paid orders in the last {DAYS} days.
     </p>
   ) : (
-    <Chart data={data} />
+    <LazyChart data={data} />
   );
 }
 
