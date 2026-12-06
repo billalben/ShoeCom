@@ -89,6 +89,8 @@ lib/                       # Server + shared helpers
 ### How the pieces work together
 
 - **Pages are React Server Components** that query the database directly with Prisma, so most data is fetched and rendered on the server for speed and simplicity.
+- **Caching** uses Next 16 Cache Components (`cacheComponents` in `next.config.mjs`). Product and banner queries in `lib/catalog.ts` are cached with `"use cache"` and tagged (`lib/cache-tags.ts`), so the home, category and product pages ship as a prerendered shell; the parts that need the session (account menu, bag count) stream in behind `<Suspense>`. Admin edits expire the `products`/`banners` tags with `updateTag`, and checkout or a cancelled order expires only the affected `product:<id>` pages. The dashboard, bag and checkout render per request.
+- **Images** go through the Next image optimizer (AVIF, then WebP) at the size each layout needs.
 - **Mutations** (create/edit/delete products and banners, add/remove cart items) are handled by Server Actions in `app/actions.ts`, which validate input with Zod before writing to the database.
 - **Authentication** is self-hosted with Better Auth: users, sessions and accounts live in Postgres, and `app/api/auth/[...all]` serves the auth endpoints. `proxy.ts` gives signed-out visitors a fast redirect to `/sign-in` for `/dashboard` and `/bag`; the real check happens on the server via `lib/session.ts`.
 - **Admin access control** is role-based. `requireAdmin()` runs in the dashboard layout, in every admin server action and in the upload routes, and denies access unless `user.role` is `admin`. Grant it with `pnpm admin:promote <email>`.
