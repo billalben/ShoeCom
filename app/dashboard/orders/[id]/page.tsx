@@ -5,11 +5,7 @@ import prisma from "@/lib/db";
 import { updateOrderStatus } from "@/app/actions";
 import { formatCurrency } from "@/lib/format";
 import { formatOrderNumber } from "@/lib/pricing";
-import {
-  ORDER_ACTION_LABEL,
-  ORDER_STATUS_LABEL,
-  ORDER_TRANSITIONS,
-} from "@/lib/order-status";
+import { ORDER_ACTION_LABEL, ORDER_TRANSITIONS } from "@/lib/order-status";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -26,6 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { OrderStatusBadge } from "@/components/dashboard/StatusBadge";
 import { OrderSummary } from "@/components/storefront/OrderSummary";
 
 const dateTime = new Intl.DateTimeFormat("en-US", {
@@ -63,9 +60,7 @@ export default async function OrderDetailPage({
         <h1 className="text-xl font-semibold tracking-tight">
           Order {formatOrderNumber(order.orderNumber)}
         </h1>
-        <span className="rounded-md bg-muted px-2 py-1 text-xs font-medium">
-          {ORDER_STATUS_LABEL[order.status]}
-        </span>
+        <OrderStatusBadge status={order.status} />
       </div>
 
       <div className="grid items-start gap-5 lg:grid-cols-[1fr_320px]">

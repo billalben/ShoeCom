@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { SearchXIcon } from "lucide-react";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { CatalogToolbar } from "@/components/storefront/CatalogToolbar";
-import { Pagination } from "@/components/storefront/Pagination";
+import { Pagination } from "@/components/Pagination";
 import { buttonVariants } from "@/components/ui/button";
 import {
   CATEGORIES,

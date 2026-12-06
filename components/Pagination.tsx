@@ -8,10 +8,12 @@ export function Pagination({
   page,
   pages,
   href,
+  className = "mt-10",
 }: {
   page: number;
   pages: number;
   href: (page: number) => string;
+  className?: string;
 }) {
   if (pages <= 1) return null;
 
@@ -41,7 +43,7 @@ export function Pagination({
   return (
     <nav
       aria-label="Pagination"
-      className="mt-10 flex items-center justify-center gap-4"
+      className={cn("flex items-center justify-center gap-4", className)}
     >
       {link(page - 1, "Previous", <ChevronLeft className="h-4 w-4" />)}
       <span className="text-sm text-muted-foreground" aria-current="page">
