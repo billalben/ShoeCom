@@ -133,6 +133,39 @@ Checks run during the initial audit:
 
 ---
 
+## Phase 1a — Replace Kinde with Better Auth
+
+**Goal:** Own authentication end to end: users, sessions and roles live in our Postgres, with no hosted auth vendor. Admin access comes from a `role` column instead of an env-var email.
+
+**Depends on:** Phase 0. **Blocks:** the rest of Phase 1 (`requireAdmin()`), Phase 3 (checkout user).
+
+**Decisions:** Better Auth 1.7 (self-hosted library). Email + password with email verification and password reset. Database sessions. Role stored as a server-only `user.additionalFields.role` (`customer` | `admin`, `input: false`), not the admin plugin: we don't need ban or impersonation. Verification and reset emails are sent with Resend in production and logged to the console in development. Auth rate limiting uses Better Auth's built-in limiter with `storage: "database"`. Google/GitHub sign-in is deferred.
+
+### Tasks
+
+- [ ] Install `better-auth` (+ `resend`); remove `@kinde-oss/kinde-auth-nextjs`.
+- [ ] Schema: reshape `User` to Better Auth's model (`name`, unique `email`, `emailVerified`, `image`, `updatedAt`, `role`), add `Session`, `Account`, `Verification`, `RateLimit` (generate with `npx auth@latest generate`, then hand-merge). Rename the `Order.User` relation to `user`. One Prisma migration that maps existing columns (`firstName`+`lastName` → `name`, `profileImage` → `image`) and handles legacy Kinde users (see open question).
+- [ ] `lib/auth.ts`: the `betterAuth()` instance (Prisma adapter, email/password, verification, reset, rate-limit rules for sign-in/sign-up/reset, `nextCookies()` last).
+- [ ] `lib/session.ts` (server-only, wrapped in React `cache`): `getCurrentUser()`, `requireUser()`, `requireAdmin()`. Both `require*` helpers fail closed.
+- [ ] `lib/auth-client.ts`: `createAuthClient` from `better-auth/react`.
+- [ ] `lib/email.ts`: `sendEmail()` (Resend, or the console in dev) plus verification and reset templates.
+- [ ] Route handler `app/api/auth/[...all]/route.ts`; delete `app/api/auth/[kindeAuth]` and `app/api/auth/creation`.
+- [ ] Pages under `app/(auth)/`: `sign-in`, `sign-up`, `forgot-password`, `reset-password`, `verify-email` (the "check your inbox" screen). Client forms with Zod validation, accessible labels and errors.
+- [ ] Replace every Kinde call: `app/actions.ts` (admin actions → `requireAdmin()`, cart actions → `requireUser()`), `app/dashboard/layout.tsx`, `app/(storefront)/bag/page.tsx`, `app/api/uploadthing/core.ts`, `components/storefront/Navbar.tsx` (also skip the Redis lookup when signed out), `components/storefront/UserDropdown.tsx` (client `SignOutButton`).
+- [ ] `proxy.ts`: optimistic redirect to `/sign-in?next=…` for `/dashboard` and `/bag` using `getSessionCookie`; the real check stays in layouts/actions.
+- [ ] `scripts/make-admin.ts` + `pnpm admin:promote <email>` to grant the admin role.
+- [ ] Env: drop `KINDE_*` and `ADMIN_USER_DASHBOARD`; add `BETTER_AUTH_SECRET` (≥32 chars), `BETTER_AUTH_URL`, `RESEND_API_KEY` and `EMAIL_FROM` (required in production only). Update `lib/env.ts`, `.env.example`, the CI workflow, and README.
+
+### Acceptance criteria
+
+- Sign up → verification link → signed in; sign out; sign in; forgot/reset password all work locally.
+- A signed-in non-admin is redirected away from `/dashboard`, and admin server actions/uploads reject them.
+- `pnpm admin:promote` grants dashboard access; there is no email-based admin check left in the code.
+- Repeated failed sign-ins are rate limited.
+- No `kinde` references remain; lint, typecheck, format and build pass.
+
+---
+
 ## Phase 1 — Security and correctness
 
 **Goal:** Fix bugs that expose data, break the store, or leave the admin surface weak.
@@ -141,13 +174,13 @@ Checks run during the initial audit:
 
 ### Tasks
 
-- [ ] Create `lib/auth.ts` with `getCurrentUser()` and `requireAdmin()`; make the check fail closed, trim/normalize emails, and support multiple admins via a comma-separated value or Kinde roles.
+- [ ] ~~Create `lib/auth.ts` with `getCurrentUser()` and `requireAdmin()`~~ → done in Phase 1a (`lib/session.ts`, role-based).
 - [ ] Replace every inline admin check (`app/actions.ts`, `app/dashboard/layout.tsx`, `app/api/uploadthing/core.ts`).
 - [ ] Filter product reads by `status: published` on the product detail page; return `notFound()` for other statuses.
 - [ ] Reject adding non-published products to the cart.
 - [ ] Standardize money as integer cents; add `lib/format.ts` with `formatCurrency(cents)` and use it everywhere.
 - [ ] Fix the admin price input to accept dollars and convert to cents (or clearly label the field as cents).
-- [ ] Replace hardcoded redirects in `app/api/auth/creation/route.ts` with `KINDE_SITE_URL`; use `upsert`; update profile fields on each login; return a proper error response.
+- [ ] ~~Harden `app/api/auth/creation/route.ts`~~ → route is deleted in Phase 1a.
 - [ ] Add an image URL allowlist (UploadThing hosts only) to `productSchema` and `bannerSchema`.
 - [ ] Fix the bag empty-state positioning with flex centering.
 - [ ] Add security headers in `next.config.mjs` or `proxy.ts`: HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, frame protection; set `poweredByHeader: false`.
@@ -387,6 +420,7 @@ Checks run during the initial audit:
 | Phase                      | Status      | Started    | Completed  | Notes                                   |
 | -------------------------- | ----------- | ---------- | ---------- | --------------------------------------- |
 | 0 — Guardrails             | Done        | 2026-12-06 | 2026-12-06 | CI added; first green run pending on PR |
+| 1a — Better Auth           | Planned     |            |            |                                         |
 | 1 — Security & correctness | Not started |            |            |                                         |
 | 2 — Data model             | Not started |            |            |                                         |
 | 3 — Commerce core          | Not started |            |            |                                         |
@@ -401,7 +435,7 @@ Checks run during the initial audit:
 ## Open decisions
 
 1. **Commerce scope:** real payments (Stripe test mode) or a mock/demo order flow?
-2. **Admin access:** Kinde roles/permissions or a hardened `ADMIN_USER_DASHBOARD` email list?
+2. **Admin access:** Kinde roles/permissions or a hardened `ADMIN_USER_DASHBOARD` email list? **Decided 2026-12-06:** drop Kinde, self-host Better Auth, role column in our DB (Phase 1a).
 3. **Schema scope:** are product variants, inventory, and order line items in scope? They are required for Phases 2–3.
 4. **Currency:** USD only, or configurable currency/locale?
 5. **Caching:** adopt Next 16 `cacheComponents`, or stay with `revalidatePath` and targeted ISR?
