@@ -1,6 +1,7 @@
 import "server-only";
 import prisma from "@/lib/db";
 import { redis } from "@/lib/redis";
+import { MAX_PER_LINE } from "@/lib/cart-limits";
 
 /**
  * The bag lives in two Redis hashes per user, keyed by variant id:
@@ -12,8 +13,7 @@ import { redis } from "@/lib/redis";
  * concurrent requests can't lose updates. Both keys expire after 30 idle days.
  */
 const TTL_SECONDS = 60 * 60 * 24 * 30;
-/** Most pairs of one size a shopper can hold in the bag. */
-export const MAX_PER_LINE = 10;
+export { MAX_PER_LINE };
 
 const qtyKey = (userId: string) => `cart:${userId}:qty`;
 const priceKey = (userId: string) => `cart:${userId}:price`;

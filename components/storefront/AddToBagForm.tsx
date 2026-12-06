@@ -1,10 +1,13 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Loader2, ShoppingBag } from "lucide-react";
 import { addToBag, type AddToBagState } from "@/app/cart-actions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { MAX_PER_LINE } from "@/lib/cart-limits";
 
 const LOW_STOCK = 3;
 
@@ -44,8 +47,20 @@ export function AddToBagForm({
     { status: "idle" },
   );
   const [selected, setSelected] = useState<string | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const router = useRouter();
   const selectedVariant = variants.find((variant) => variant.id === selected);
   const soldOut = variants.every((variant) => variant.stock <= 0);
+  const maxQuantity = Math.min(selectedVariant?.stock ?? 1, MAX_PER_LINE);
+
+  // Confirm adds with a toast that links to the bag; errors stay inline.
+  useEffect(() => {
+    if (state.status === "added") {
+      toast.success(state.message, {
+        action: { label: "View bag", onClick: () => router.push("/bag") },
+      });
+    }
+  }, [state, router]);
 
   return (
     // Submitted manually rather than via `action={...}` so React doesn't reset
@@ -88,7 +103,10 @@ export function AddToBagForm({
                     required
                     className="sr-only"
                     checked={selected === variant.id}
-                    onChange={() => setSelected(variant.id)}
+                    onChange={() => {
+                      setSelected(variant.id);
+                      setQuantity(1);
+                    }}
                   />
                   {variant.size}
                   {out ? <span className="sr-only"> (sold out)</span> : null}
@@ -105,19 +123,33 @@ export function AddToBagForm({
           : null}
       </p>
 
+      <div className="mt-2 flex items-center gap-3">
+        <label htmlFor="add-quantity" className="text-sm font-medium">
+          Quantity
+        </label>
+        <select
+          id="add-quantity"
+          name="quantity"
+          value={quantity}
+          onChange={(event) => setQuantity(Number(event.target.value))}
+          disabled={!selectedVariant}
+          className="h-9 rounded-md border bg-transparent px-3 text-sm disabled:opacity-50"
+        >
+          {Array.from({ length: maxQuantity }, (_, i) => i + 1).map((n) => (
+            <option key={n} value={n}>
+              {n}
+            </option>
+          ))}
+        </select>
+      </div>
+
       <AddButton
         disabled={soldOut || variants.length === 0}
         pending={pending}
       />
 
-      <p
-        role="status"
-        className={cn(
-          "mt-3 min-h-5 text-sm",
-          state.status === "error" ? "text-red-600" : "text-green-700",
-        )}
-      >
-        {state.status === "idle" ? null : state.message}
+      <p role="status" className="mt-3 min-h-5 text-sm text-red-600">
+        {state.status === "error" ? state.message : null}
       </p>
     </form>
   );

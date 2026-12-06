@@ -31,6 +31,8 @@ function findVariant(variantId: string) {
   });
 }
 
+const quantitySchema = z.coerce.number().int().min(0).max(MAX_PER_LINE);
+
 function revalidateBag() {
   revalidatePath("/bag");
   // Navbar badge.
@@ -60,10 +62,14 @@ export async function addToBag(
     return { status: "error", message: `Size ${variant.size} is sold out.` };
   }
 
+  const quantity = quantitySchema.safeParse(formData.get("quantity") ?? 1);
+  const amount = quantity.success && quantity.data > 0 ? quantity.data : 1;
+
   const { previous, now } = await addToCart(
     user.id,
     variant,
     variant.product.price,
+    amount,
   );
   revalidateBag();
 
@@ -74,13 +80,14 @@ export async function addToBag(
       message: `You already have ${limit} of size ${variant.size} in your bag, the most available.`,
     };
   }
+  const added = now - previous;
+  const capped =
+    added < amount ? ` Only ${added} could be added: that's all we have.` : "";
   return {
     status: "added",
-    message: `Added size ${variant.size} to your bag (${now} in bag).`,
+    message: `Added ${added} × size ${variant.size} to your bag.${capped}`,
   };
 }
-
-const quantitySchema = z.coerce.number().int().min(0).max(MAX_PER_LINE);
 
 export async function updateBagQuantity(formData: FormData) {
   const user = await requireUser("/bag");

@@ -1,8 +1,8 @@
-import { FeaturedProducts } from "@/components/storefront/FeaturedProducts";
 import { ImageSlider } from "@/components/storefront/ImageSlider";
+import { Breadcrumbs } from "@/components/storefront/Breadcrumbs";
+import { RelatedProducts } from "@/components/storefront/RelatedProducts";
 import prisma from "@/lib/db";
-
-import { StarIcon } from "lucide-react";
+import { CATEGORIES } from "@/lib/catalog";
 import { notFound, permanentRedirect } from "next/navigation";
 import { AddToBagForm } from "@/components/storefront/AddToBagForm";
 import { bySize } from "@/lib/format";
@@ -23,7 +23,8 @@ async function getData(slug: string) {
       name: true,
       id: true,
       slug: true,
-      variants: { select: { id: true, size: true, stock: true } },
+      category: true,
+      variants: { select: { id: true, size: true, stock: true, color: true } },
     },
   });
 
@@ -47,11 +48,22 @@ export default async function ProductRoute({
 }) {
   const { slug } = await params;
   const data = await getData(slug);
+  const color = data.variants.find((variant) => variant.color)?.color;
 
   return (
     <>
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          {
+            label: CATEGORIES[data.category].replace("Products for ", ""),
+            href: `/products/${data.category}`,
+          },
+          { label: data.name },
+        ]}
+      />
       <div className="grid items-start gap-6 py-6 md:grid-cols-2 lg:gap-x-16">
-        <ImageSlider images={data.images} />
+        <ImageSlider images={data.images} name={data.name} />
 
         <div>
           <h1 className="text-3xl font-extrabold tracking-wide text-gray-900 uppercase">
@@ -60,14 +72,11 @@ export default async function ProductRoute({
           <p className="mt-3 text-2xl text-gray-900">
             <Price price={data.price} compareAtPrice={data.compareAtPrice} />
           </p>
-          <div className="mt-3 flex items-center gap-1">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <StarIcon
-                key={index}
-                className="h-5 w-5 fill-yellow-400 text-yellow-400"
-              />
-            ))}
-          </div>
+          {color ? (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Colour: <span className="text-foreground">{color}</span>
+            </p>
+          ) : null}
           <p className="mt-6 text-base text-gray-700">{data.description}</p>
 
           <AddToBagForm
@@ -77,9 +86,7 @@ export default async function ProductRoute({
         </div>
       </div>
 
-      <div className="mt-16">
-        <FeaturedProducts />
-      </div>
+      <RelatedProducts productId={data.id} category={data.category} />
     </>
   );
 }
