@@ -17,7 +17,10 @@ export default async function ResetPasswordPage({
     <AuthCard
       title="Reset password"
       footer={
-        <Link href="/forgot-password" className="text-primary hover:underline">
+        <Link
+          href="/forgot-password"
+          className="text-primary underline underline-offset-4"
+        >
           Request a new link
         </Link>
       }

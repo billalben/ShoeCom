@@ -101,6 +101,7 @@ export function AddToBagForm({
                     value={variant.id}
                     disabled={out}
                     required
+                    aria-label={`Size ${variant.size}${out ? " (sold out)" : ""}`}
                     className="sr-only"
                     checked={selected === variant.id}
                     onChange={() => {
@@ -109,7 +110,6 @@ export function AddToBagForm({
                     }}
                   />
                   {variant.size}
-                  {out ? <span className="sr-only"> (sold out)</span> : null}
                 </label>
               );
             })}

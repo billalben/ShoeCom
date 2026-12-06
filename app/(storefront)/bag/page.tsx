@@ -12,6 +12,8 @@ import Link from "next/link";
 const stepButton =
   "grid h-8 w-8 place-content-center rounded-md border text-sm hover:bg-muted disabled:pointer-events-none disabled:opacity-40";
 
+export const metadata = { title: "Your bag" };
+
 export default async function BagRoute() {
   const user = await requireUser("/bag");
   const cart = await getCart(user.id);
@@ -55,12 +57,17 @@ export default async function BagRoute() {
                 <Link
                   href={`/product/${line.slug}`}
                   className="relative h-24 w-24 shrink-0 sm:h-28 sm:w-28"
+                  // Same target as the name link next to it: skip it for keyboard and
+                  // screen-reader users.
+                  tabIndex={-1}
+                  aria-hidden="true"
                 >
                   <Image
                     className="rounded-md border object-cover"
                     fill
+                    sizes="112px"
                     src={line.image}
-                    alt={line.name}
+                    alt=""
                   />
                 </Link>
                 <div className="flex flex-1 flex-col gap-2">
@@ -115,6 +122,7 @@ export default async function BagRoute() {
                         className="w-6 text-center tabular-nums"
                         aria-live="polite"
                       >
+                        <span className="sr-only">Quantity </span>
                         {line.quantity}
                       </span>
                       <form action={updateBagQuantity}>
@@ -148,7 +156,12 @@ export default async function BagRoute() {
                         type="submit"
                         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-red-600"
                       >
-                        <Trash2Icon className="h-4 w-4" /> Remove
+                        <Trash2Icon className="h-4 w-4" aria-hidden="true" />{" "}
+                        Remove
+                        <span className="sr-only">
+                          {" "}
+                          {line.name} size {line.size}
+                        </span>
                       </button>
                     </form>
                   </div>

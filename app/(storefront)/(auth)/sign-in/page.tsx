@@ -26,7 +26,10 @@ export default async function SignInPage({
       footer={
         <span>
           New here?{" "}
-          <Link href="/sign-up" className="text-primary hover:underline">
+          <Link
+            href="/sign-up"
+            className="text-primary underline underline-offset-4"
+          >
             Create an account
           </Link>
         </span>

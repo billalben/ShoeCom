@@ -17,9 +17,9 @@ export async function Hero() {
   if (data.length === 0) {
     return (
       <section className="flex h-[45vh] flex-col items-center justify-center gap-4 rounded-xl bg-primary/10 px-6 text-center sm:h-[55vh]">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
+        <h2 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
           Find your next pair
-        </h1>
+        </h2>
         <p className="max-w-md text-muted-foreground">
           Running, training and everyday shoes for men, women and kids.
         </p>
@@ -45,7 +45,7 @@ export async function Hero() {
                 fetchPriority={index === 0 ? "high" : "auto"}
                 className="h-full w-full rounded-xl object-cover"
               />
-              <div className="absolute top-6 left-6 rounded-xl bg-neutral-500/75 px-4 py-2 text-white shadow-lg transition-transform hover:scale-105">
+              <div className="absolute top-6 left-6 rounded-xl bg-neutral-500/75 px-4 py-2 text-white shadow-lg transition-transform motion-safe:hover:scale-105">
                 <h2 className="text-base font-bold tracking-wide lg:text-2xl">
                   {item.linkUrl ? (
                     <Link

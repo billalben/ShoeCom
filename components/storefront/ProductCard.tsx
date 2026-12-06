@@ -26,10 +26,12 @@ interface iAppProps {
 export function ProductCard({
   item,
   eager = false,
-}: iAppProps & { eager?: boolean }) {
+  headingLevel = 3,
+}: iAppProps & { eager?: boolean; headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <div className="rounded-lg border">
-      <Carousel className="mx-auto w-full">
+      <Carousel className="mx-auto w-full" aria-label={`${item.name} photos`}>
         <CarouselContent>
           {item.images.map((image, index) => (
             <CarouselItem key={index}>
@@ -59,8 +61,8 @@ export function ProductCard({
 
       <div className="border-t p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">{item.name}</h2>
-          <p className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary ring-1 ring-primary/10 ring-inset">
+          <Heading className="text-xl font-semibold">{item.name}</Heading>
+          <p className="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-primary/10 ring-inset [&_s]:text-slate-600">
             <Price price={item.price} compareAtPrice={item.compareAtPrice} />
           </p>
         </div>

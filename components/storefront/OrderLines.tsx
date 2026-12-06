@@ -22,8 +22,9 @@ export function OrderLines({
             <div className="relative h-14 w-14 shrink-0">
               <Image
                 src={line.image}
-                alt={line.name}
+                alt=""
                 fill
+                sizes="56px"
                 className="rounded-md border object-cover"
               />
             </div>

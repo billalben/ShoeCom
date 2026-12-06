@@ -58,7 +58,7 @@ export function CategoriesSelection() {
                 src={tile.image}
                 fill
                 sizes="(min-width: 768px) 50vw, 50vw"
-                className={`object-cover ${tile.position} transition-transform duration-300 group-hover:scale-105`}
+                className={`object-cover ${tile.position} transition-transform duration-300 motion-safe:group-hover:scale-105`}
                 alt=""
               />
               <div className="absolute inset-0 bg-linear-to-b from-transparent to-black opacity-55" />

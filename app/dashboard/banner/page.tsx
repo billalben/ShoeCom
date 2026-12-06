@@ -52,6 +52,8 @@ const STATUSES = [
   { value: "hidden", label: "Hidden" },
 ] as const;
 
+export const metadata = { title: "Banners" };
+
 export default async function BannerRoute({
   searchParams,
 }: {
@@ -176,7 +178,13 @@ export default async function BannerRoute({
                         type="submit"
                         size="sm"
                         variant={item.isActive ? "secondary" : "outline"}
-                        aria-label={`${item.isActive ? "Hide" : "Show"} banner ${item.title}`}
+                        // Starts with the visible text so voice control users
+                        // can say what they see.
+                        aria-label={
+                          item.isActive
+                            ? `Active: hide banner ${item.title}`
+                            : `Hidden: show banner ${item.title}`
+                        }
                         title={
                           item.isActive ? "Click to hide" : "Click to show"
                         }
